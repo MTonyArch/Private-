@@ -427,7 +427,7 @@ const ACTIVITY = [["kayak","Kayaking"],["swim","Swimming"],["walk","Walking"],["
 /* ===================== STORE ===================== */
 const LS_KEY = "tony-log-v10";
 const DEFAULT_SETTINGS = {startDate:"2026-12-01",days:[0,1,3,4],handles:false,restOn:true,beep:true,awake:true,restOv:{}};
-let store = {settings:Object.assign({},DEFAULT_SETTINGS), sessions:{}, checkins:{}, weights:{}};
+let store = {settings:Object.assign({},DEFAULT_SETTINGS), sessions:{}, checkins:{}, weights:{}, coach:{}};
 let db=null, dlc=null, dbNote="";
 const state = {route:"today", date:todayStr(), calMonth:null, calSel:null, block:null, expanded:{}, finishing:false, restTimer:null, paused:false};
 const writeChain = {};
@@ -440,7 +440,7 @@ function fmt(s,o){return parseDate(s).toLocaleDateString(undefined,o||{weekday:"
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function mmss(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?h+":"+pad(m)+":"+pad(s):m+":"+pad(s)}
 function stamp(o){o.updatedAt=Date.now();return o}
-function loadLocal(){try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);store.sessions=o.sessions||{};store.checkins=o.checkins||{};store.weights=o.weights||{};store.settings=Object.assign({},DEFAULT_SETTINGS,o.settings||{});}}catch(e){}}
+function loadLocal(){try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);store.sessions=o.sessions||{};store.checkins=o.checkins||{};store.weights=o.weights||{};store.coach=o.coach||{};store.settings=Object.assign({},DEFAULT_SETTINGS,o.settings||{});}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){}}
 function dbWrite(path,obj){
   saveLocal(); if(!db) return Promise.resolve();
@@ -460,13 +460,23 @@ async function initDb(){
   let t=setTimeout(()=>{dbNote="Cloud not reachable yet. Showing what is saved on this phone.";paintNote()},10000);
   const done=()=>{if(t){clearTimeout(t);t=null;dbNote="";paintNote()}};
   db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();if((d.updatedAt||0)>(store.settings.updatedAt||0)){store.settings=Object.assign({},DEFAULT_SETTINGS,d);saveLocal();softRender()}}if(!s.metadata.fromCache)done()},e=>{dbNote="Cloud error: "+e.code;paintNote()});
-  ["sessions","checkins","weights"].forEach(c=>{
+  ["sessions","checkins","weights","coach"].forEach(c=>{
     db.collection(c).onSnapshot(snap=>{let ch=false;snap.docChanges().forEach(x=>{if(x.type==="removed"){if(store[c][x.doc.id]){delete store[c][x.doc.id];ch=true}}else if(mergeDoc(c,x.doc.id,x.doc.data()))ch=true});if(!snap.metadata.fromCache)done();if(ch){saveLocal();softRender()}},e=>{dbNote="Cloud error: "+e.code;paintNote()});
   });
 }
 
 /* ===================== SCHEDULE ===================== */
-function plannedType(ds){const s=store.settings;if(ds<s.startDate)return null;const days=(s.days||[]).slice().sort((a,b)=>a-b);const i=days.indexOf(parseDate(ds).getDay());return i<0?null:PLAN.order[i%4]}
+function isTrainDay(ds){const s=store.settings;return ds>=s.startDate&&(s.days||[]).includes(parseDate(ds).getDay())}
+function weekdayType(ds){const days=(store.settings.days||[]).slice().sort((a,b)=>a-b);const i=days.indexOf(parseDate(ds).getDay());return i<0?null:PLAN.order[i%4]}
+function lastDoneType(before){let b=null;Object.values(store.sessions).forEach(x=>{if(x.status==="done"&&!x.vac&&PLAN.order.includes(x.type)&&x.date<before&&(!b||x.date>b.date))b=x});return b?b.type:null}
+/* Coach rotation: upcoming training days get the session after the last one completed (UA→LA→UB→LB), whatever the weekday. Past days keep the weekday label for history. */
+function plannedType(ds){
+  if(!isTrainDay(ds))return null;
+  const today=todayStr(); if(ds<today)return weekdayType(ds);
+  const base=lastDoneType(addDays(today,1)); let k=0;
+  for(let d=today;d<ds;d=addDays(d,1)){if(isTrainDay(d)&&!(store.sessions[d]&&store.sessions[d].status==="done"))k++}
+  return PLAN.order[(PLAN.order.indexOf(base)+1+k)%4];
+}
 function sess(ds){return store.sessions[ds]||null}
 function isVacDay(s){return s&&(s.status==="vacation"||s.status==="travel"||(s.vac&&s.vac.kind))}
 function effType(ds){const s=sess(ds);return(s&&s.type)||plannedType(ds)}
@@ -520,8 +530,9 @@ function hintFor(e,v,ds){
   const last=lastSets(e.id,ds,v.variant); if(!last)return {t:"First time: pick a load you can lift for "+rr[0]+"–"+rr[1]+" clean reps, then fill in what you did."};
   const done=last.filter(x=>x&&x.r); if(!done.length)return null;
   const w=done[0].w; const all=done.every(x=>+x.r>=rr[1]); const below=done.some(x=>+x.r<rr[0]);
-  if(all)return{t:"You hit "+rr[1]+" on every set last time"+(w?" at "+w+" kg":"")+". Add load today: machine +2.5–5 kg, dumbbells +2.5 kg, band shorter grip.",up:true};
-  if(below)return{t:"Last time dipped below "+rr[0]+". Keep "+(w?w+" kg":"the same load")+" and aim for "+rr[0]+"+ on every set."};
+  const top=done.reduce((a,x)=>(+x.w||0)>(+a.w||0)?x:a,done[0]),tw=top.w;
+  if(all)return{t:"You hit "+rr[1]+" on every set last time"+(tw?" at "+tw+" kg":"")+". Add load today: machine +2.5–5 kg, dumbbells +2.5 kg, band shorter grip.",up:true,short:"Add load"+(tw?" (last "+tw+" kg)":"")};
+  if(below)return{t:"Last time dipped below "+rr[0]+". Keep "+(w?w+" kg":"the same load")+" and aim for "+rr[0]+"+ on every set.",down:true,short:"Hold "+(w?w+" kg":"the load")+", reach "+rr[0]+"+"};
   return{t:"Same load"+(w?" ("+w+" kg)":"")+", beat last time by one rep on at least one set."};
 }
 function e1rm(w,r){w=+w;r=+r;return w>0&&r>0?w*(1+r/30):0}
@@ -612,8 +623,12 @@ function sessionCard(ds){
   const S=PLAN.sessions[type],bl=blocks(type);
   const inprog=s&&s.status==="in_progress";
   const list=(PLAN.exercises[type]||[]).map(e=>{const v=view(e,s);return `<div class="it"><span class="grow">${esc(v.name)}</span><span class="num muted">${setCount(e,ds)} × ${esc(v.reps)}</span></div>`}).join("");
+  const cn=store.coach&&store.coach[type];
+  const tg=(PLAN.exercises[type]||[]).map(e=>{const v=view(e,s),hh=hintFor(e,v,ds);return hh&&hh.short?`<div class="it"><span class="grow">${esc(v.name)}</span><span class="small ${hh.up?"":"muted"}" style="${hh.up?"color:var(--accent);font-weight:600":""}">${esc(hh.short)}</span></div>`:""}).filter(Boolean).slice(0,5).join("");
+  const coachBox=(cn&&cn.notes&&cn.notes.length?`<div class="banner info"><b>Coach notes${cn.from?" · after "+esc(fmt(cn.from,{day:"numeric",month:"short"})):""}</b><ul class="clean" style="margin-top:6px">${cn.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:"")+(tg?`<div><div class="eyebrow" style="margin-bottom:4px">From your last ${esc(S.name)}</div><div class="exlist">${tg}</div></div>`:"");
   return `<div class="card raised session-card"><div class="row between"><span class="pill ${inprog?"part":"accent"}">${inprog?"In progress":S.focus}</span><span class="small muted">~${S.min} min · ${bl.length} blocks</span></div><span class="title">${esc(S.name)}</span>
     ${inprog?`<p class="small muted">Started ${esc(new Date(s.startedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}))} · <span class="num" data-clock>0:00</span></p>`:""}
+    ${coachBox}
     <button class="btn primary xl" data-act="start">${I.play}${inprog?"Resume workout":"Start workout"}</button>
     <details><summary>See the ${(PLAN.exercises[type]||[]).length} exercises</summary><div class="exlist" style="margin-top:8px">${list}</div></details>
     <div class="row"><button class="btn sm ghost" data-act="vac-open">Vacation</button><button class="btn sm ghost" data-act="skip">Skip today</button>${s?`<button class="btn sm ghost" data-act="clear-day">Clear log</button>`:""}<select id="typeSel" class="grow" aria-label="Change session" style="min-height:36px;padding:4px 8px;font-size:.85rem">${PLAN.order.map(t=>`<option value="${t}" ${t===type?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></div></div>`;
@@ -668,6 +683,7 @@ function renderWorkout(){
     const q=encodeURIComponent(v.name.replace(/\(.*?\)/g,"").replace(/,.*$/,"")+" proper form");
     h+=`<div class="ex-card ${cur.length>1?"paired":""}"><div class="stack" style="gap:4px"><div class="row between"><span class="eyebrow">${cur.length>1?"ABC"[j]+" · ":""}${bi+1} of ${bl.length}</span>${e.pain?`<span class="pill ${e.pain==="shoulder"?"part":"vac"}">watch ${e.pain}</span>`:""}</div><div class="ex-name">${esc(v.name)}</div><div class="ex-meta small muted"><span class="target">${setCount(e,ds)} × ${esc(v.reps)}</span><span>· RIR ${esc(e.rir)}</span><span>· ${esc(e.m)}</span></div></div>
       ${v.note?`<div class="banner info">${esc(v.note)}</div>`:""}
+      ${(store.coach&&store.coach[type]&&store.coach[type].ex&&store.coach[type].ex[e.id])?`<div class="banner info"><b>Coach:</b> ${esc(store.coach[type].ex[e.id])}</div>`:""}
       ${hint?`<div class="hint">${hint.up?I.up:I.bolt}<span>${esc(hint.t)}</span></div>`:""}
       <div class="tools"><button class="chip" data-act="cue" data-id="${e.id}">${I.info}Form</button><a class="chip" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${I.video}Video</a>${e.pinch?`<button class="chip ${s.swaps&&s.swaps[e.id]?"on":""}" data-act="swap" data-id="${e.id}">${I.swap}${s.swaps&&s.swaps[e.id]?"Using swap":"Pinches today"}</button>`:""}</div>
       ${exp?`<div class="cue">${esc(e.cue)}${e.tech?"<br><b>"+esc(e.tech)+"</b>":""}</div>`:e.tech?`<div class="tiny muted">${esc(e.tech)}</div>`:""}

@@ -86,6 +86,8 @@ details>summary::-webkit-details-marker{display:none}
 .daystrip .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;color:var(--muted)}
 .daystrip .d i{width:100%;max-width:34px;height:6px;border-radius:3px;background:var(--surface-2)}
 .daystrip .d.plan i{background:var(--line)} .daystrip .d.done i{background:var(--done)} .daystrip .d.vac i,.daystrip .d.vtrain i{background:var(--vac)}
+.xd{width:5px;height:5px;border-radius:50%;background:var(--accent);display:block}.xd.off{visibility:hidden}
+.cal .d .xd{margin-top:1px}
 .daystrip .d.miss i{background:var(--miss)} .daystrip .d.part i{background:var(--part)} .daystrip .d.today{color:var(--fg);font-weight:700}
 .session-card .title{font-size:1.35rem;font-weight:700;letter-spacing:-.01em}
 .exlist{display:flex;flex-direction:column;gap:2px}
@@ -219,7 +221,9 @@ const PLAN = {
     LB:{name:"Lower B",focus:"Hinge focus",prehab:"lower",min:55},
     VA:{name:"Vacation · Band A",focus:"Full body, 20 kg band",prehab:"upper",min:30,vac:true},
     VB:{name:"Vacation · Band B",focus:"Full body, 20 kg band",prehab:"upper",min:30,vac:true},
-    VW:{name:"Vacation · No equipment",focus:"Full body, bodyweight",prehab:"lower",min:25,vac:true}
+    VW:{name:"Vacation · No equipment",focus:"Full body, bodyweight",prehab:"lower",min:25,vac:true},
+    BX:{name:"Bonus · Arms & Delts",focus:"Optional extra day",prehab:"upper",min:35,extra:true},
+    MO:{name:"Mobility & Core",focus:"Light day, 15 min",prehab:null,min:15,extra:true}
   },
   prehab:{
     upper:["Band external rotation 2 × 15 / side, elbow pinned to ribs","Scapular push-up 2 × 12, arms straight, only the blades move","Band pull-apart 2 × 15, to the chest","2 min rower or arm circles"],
@@ -257,8 +261,8 @@ const PLAN = {
         pinch:{name:"Box squat to the bench, slow",reps:"12–15",note:"Sit back to the bench, 3 s down, no bounce."}},
       {id:"lex",name:"Leg extension, short of lockout",m:"Quads",sets:[3,3],reps:"12–15",rir:"0–1",rest:75,pair:"slc",pain:"knee",
         cue:"Stop 10–15° before the knee is straight. 3 s lowering, 1 s pause at the top. Protects the back of the right knee.",
-        pinch:{name:"Wall sit",reps:"30–45 s",note:"Thighs parallel or a little higher, no pain behind the knee."}},
-      {id:"slc",name:"Sliding leg curl",m:"Hamstrings",sets:[3,3],reps:"10–15",rir:"0–1",rest:75,pair:"lex",
+        pinch:{name:"Wall sit",reps:"30–45 s",unit:"time",note:"Thighs parallel or a little higher, no pain behind the knee."}},
+      {id:"slc",unit:"bw",name:"Sliding leg curl",m:"Hamstrings",sets:[3,3],reps:"10–15",rir:"0–1",rest:75,pair:"lex",
         cue:"Socks on the wood floor, not the rug. Hips up, slide the heels out in 3 s, pull back in. Hips stay up all set."},
       {id:"rdl",name:"Dumbbell Romanian deadlift",m:"Hamstrings · glutes",sets:[3,3],reps:"10–12",rir:"1–2",rest:105,needsHandles:true,
         cue:"Soft knees, hips back until the hamstrings stretch, flat back, weights slide down the thighs. Squeeze the glutes to stand.",
@@ -266,11 +270,11 @@ const PLAN = {
       {id:"rlu",name:"Reverse lunge",m:"Quads · glutes",sets:[2,2],reps:"10–12 / leg",rir:"1–2",rest:75,pain:"knee",
         cue:"Step back, front shin vertical, push through the front heel.",
         pinch:{name:"Low step-up onto the bench",reps:"10–12 / leg",note:"Slow down, no push from the back leg."}},
-      {id:"sca",name:"Standing calf raise",m:"Calves",sets:[3,3],reps:"15–20",rir:"0",rest:45,pair:"dbg",
+      {id:"sca",unit:"bw",name:"Standing calf raise",m:"Calves",sets:[3,3],reps:"15–20",rir:"0",rest:45,pair:"dbg",
         cue:"Toes on a plate, 2 s pause in the bottom stretch, full rise, no bouncing."},
-      {id:"dbg",name:"Dead bug",m:"Core",sets:[3,3],reps:"10 / side",rir:"—",rest:45,pair:"sca",
+      {id:"dbg",unit:"bw",name:"Dead bug",m:"Core",sets:[3,3],reps:"10 / side",rir:"—",rest:45,pair:"sca",
         cue:"Lower back pressed into the floor the whole set. Slow. Exhale as the arm and leg reach out."},
-      {id:"spl",name:"Side plank",m:"Obliques (unloaded)",sets:[2,2],reps:"30–45 s / side",rir:"—",rest:30,
+      {id:"spl",name:"Side plank",m:"Obliques (unloaded)",sets:[2,2],reps:"30–45 s / side",rir:"—",rest:30,unit:"time",
         cue:"Straight line head to heel. Never load the waist with weight."}
     ],
     UB:[
@@ -309,12 +313,12 @@ const PLAN = {
         cue:"Shoulders on the bench, plates or band over the hips. Chin tucked, ribs down, 2 s squeeze at the top."},
       {id:"le2",name:"Leg extension, short of lockout",m:"Quads",sets:[2,2],reps:"15–20",rir:"0",rest:60,pair:"nor",pain:"knee",tech:"Last set: drop the weight ~30% and go to failure.",
         cue:"Stop 10–15° before straight, 3 s down.",
-        pinch:{name:"Wall sit",reps:"30–45 s",note:"Skip the extension today."}},
-      {id:"nor",name:"Nordic negative / sliding leg curl",m:"Hamstrings",sets:[2,2],reps:"6–10",rir:"0–1",rest:60,pair:"le2",
+        pinch:{name:"Wall sit",reps:"30–45 s",unit:"time",note:"Skip the extension today."}},
+      {id:"nor",unit:"bw",name:"Nordic negative / sliding leg curl",m:"Hamstrings",sets:[2,2],reps:"6–10",rir:"0–1",rest:60,pair:"le2",
         cue:"Feet anchored under the machine. Lower as slowly as you can, push back up with the hands. Too hard: sliding leg curl 12–15."},
       {id:"sea",name:"Seated calf raise",m:"Calves (soleus)",sets:[3,3],reps:"15–20",rir:"0",rest:45,pair:"rcr",
         cue:"Weight on the knees, toes on a plate. Bent knee targets the soleus. 2 s stretch at the bottom."},
-      {id:"rcr",name:"Reverse crunch",m:"Lower abs",sets:[3,3],reps:"12–15",rir:"0–1",rest:45,pair:"sea",
+      {id:"rcr",unit:"bw",name:"Reverse crunch",m:"Lower abs",sets:[3,3],reps:"12–15",rir:"0–1",rest:45,pair:"sea",
         cue:"Curl the pelvis toward the ribs, lower slowly, no swing."},
       {id:"pal",name:"Pallof press",m:"Core (anti-rotation)",sets:[2,2],reps:"12 / side",rir:"—",rest:45,
         cue:"Band or cable at chest height. Press out, hold 2 s, resist the twist."}
@@ -322,7 +326,7 @@ const PLAN = {
     VA:[
       {id:"vsq",name:"Banded squat",m:"Quads · glutes",sets:[3,3],reps:"15–20",rir:"1",rest:75,pain:"knee",
         cue:"Band under both feet and over the shoulders. 3 s down, drive up without locking the knees hard."},
-      {id:"vpu",name:"Push-up",m:"Chest · triceps",sets:[3,3],reps:"to 1–2 RIR",rir:"1–2",rest:75,pair:"vrow",pain:"shoulder",
+      {id:"vpu",unit:"bw",name:"Push-up",m:"Chest · triceps",sets:[3,3],reps:"to 1–2 RIR",rir:"1–2",rest:75,pair:"vrow",pain:"shoulder",
         cue:"Hands just outside the shoulders, elbows 45°, body straight. 2 s down. Too easy: feet on a chair.",
         pinch:{name:"Incline push-up, hands narrow",reps:"to 1–2 RIR",note:"Hands on the bed or a bench, shorter range."}},
       {id:"vrow",name:"Band bent-over row",m:"Back · biceps",sets:[3,3],reps:"12–15",rir:"1",rest:75,pair:"vpu",
@@ -352,25 +356,49 @@ const PLAN = {
         cue:"Stand on the band, raise to shoulder height only."},
       {id:"vfp",name:"Band face pull",m:"Rear delts · cuff",sets:[3,3],reps:"15",rir:"0–1",rest:60,pair:"vlr",
         cue:"Anchor the band to a door handle, pole or tree at face height. Pull to the forehead, thumbs back."},
-      {id:"vdb",name:"Dead bug",m:"Core",sets:[3,3],reps:"10 / side",rir:"—",rest:45,pair:"vclf",cue:"Lower back flat on the floor, slow."},
-      {id:"vclf",name:"Single-leg calf raise",m:"Calves",sets:[2,2],reps:"15–20 / leg",rir:"0",rest:45,pair:"vdb",cue:"On a step, 2 s pause in the stretch."}
+      {id:"vdb",unit:"bw",name:"Dead bug",m:"Core",sets:[3,3],reps:"10 / side",rir:"—",rest:45,pair:"vclf",cue:"Lower back flat on the floor, slow."},
+      {id:"vclf",unit:"bw",name:"Single-leg calf raise",m:"Calves",sets:[2,2],reps:"15–20 / leg",rir:"0",rest:45,pair:"vdb",cue:"On a step, 2 s pause in the stretch."}
+    ],
+    BX:[
+      {id:"bxl",name:"Dumbbell lateral raise",m:"Side delts",sets:[3,3],reps:"12–20",rir:"0–1",rest:60,pair:"bxr",pain:"shoulder",
+        cue:"Up to shoulder height only, 3 s lowering, 1 s pause at the top. Width comes from here.",
+        pinch:{name:"Cable lateral raise, below shoulder height",reps:"15–20",note:"Short range, constant tension."}},
+      {id:"bxr",name:"Reverse pec deck",m:"Rear delts",sets:[3,3],reps:"15–20",rir:"0–1",rest:60,pair:"bxl",cue:"Arms slightly bent, pull wide, 1 s squeeze."},
+      {id:"bxc",name:"Cable curl",m:"Biceps",sets:[3,3],reps:"12–15",rir:"0–1",rest:60,pair:"bxp",cue:"Elbows pinned, 1 s squeeze, 2 s down."},
+      {id:"bxp",name:"Rope pushdown",m:"Triceps",sets:[3,3],reps:"12–15",rir:"0–1",rest:60,pair:"bxc",cue:"Spread the rope at the bottom, elbows still."},
+      {id:"bxs",name:"Single-arm cable lateral raise",m:"Side delts",sets:[2,2],reps:"15 / side",rir:"0",rest:45,pair:"bxf",pain:"shoulder",cue:"Cable from behind the body, stop at shoulder height."},
+      {id:"bxf",name:"Face pull",m:"Rear delts · cuff",sets:[2,2],reps:"15",rir:"0–1",rest:45,pair:"bxs",cue:"Pull to the forehead, thumbs back, 1 s hold."},
+      {id:"bxh",name:"Hammer curl",m:"Brachialis · forearms",sets:[2,2],reps:"12–15",rir:"0",rest:45,pair:"bxo",cue:"Palms facing, no swing. 6 kg: 3 s down."},
+      {id:"bxo",name:"Overhead triceps extension",m:"Triceps (long head)",sets:[2,2],reps:"12–15",rir:"0",rest:45,pair:"bxh",pain:"shoulder",cue:"Elbows forward and up, full stretch.",
+        pinch:{name:"Rope pushdown, single arm",reps:"12–15 / side",note:"No overhead today."}},
+      {id:"bxk",unit:"bw",name:"Standing calf raise",m:"Calves",sets:[3,3],reps:"15–20",rir:"0",rest:45,cue:"2 s pause in the stretch. Bodyweight too easy: one leg at a time."}
+    ],
+    MO:[
+      {id:"mo1",unit:"bw",name:"Cat–cow",m:"Spine",sets:[1,1],reps:"10",rir:"—",rest:15,cue:"Slow, breathe with each move."},
+      {id:"mo2",unit:"bw",name:"World's greatest stretch",m:"Hips · thoracic",sets:[1,1],reps:"5 / side",rir:"—",rest:15,cue:"Lunge, elbow to instep, rotate the arm to the ceiling."},
+      {id:"mo3",unit:"time",name:"Hip flexor stretch",m:"Hip flexors",sets:[2,2],reps:"30 s / side",rir:"—",rest:15,cue:"Half-kneeling, squeeze the glute of the back leg."},
+      {id:"mo4",unit:"bw",name:"Open-book rotation",m:"Thoracic spine",sets:[1,1],reps:"8 / side",rir:"—",rest:15,cue:"Side-lying, knees stacked, open the top arm and follow it with your eyes."},
+      {id:"mo5",unit:"time",name:"Doorway chest stretch",m:"Chest · front shoulder",sets:[2,2],reps:"30 s",rir:"—",rest:15,pain:"shoulder",cue:"Elbows below shoulder height. Gentle; no pinch."},
+      {id:"mo6",name:"Band external rotation",m:"Rotator cuff",sets:[2,2],reps:"15 / side",rir:"2",rest:20,cue:"Elbow pinned to the ribs, light band."},
+      {id:"mo7",unit:"bw",name:"Dead bug",m:"Core",sets:[2,2],reps:"10 / side",rir:"—",rest:20,cue:"Lower back flat on the floor."},
+      {id:"mo8",unit:"time",name:"Side plank",m:"Obliques",sets:[2,2],reps:"30 s / side",rir:"—",rest:20,cue:"Straight line head to heel."}
     ],
     VW:[
-      {id:"wpu",name:"Slow push-up (3 s down)",m:"Chest · triceps",sets:[3,3],reps:"to 1–2 RIR",rir:"1–2",rest:75,pair:"wrow",pain:"shoulder",
+      {id:"wpu",unit:"bw",name:"Slow push-up (3 s down)",m:"Chest · triceps",sets:[3,3],reps:"to 1–2 RIR",rir:"1–2",rest:75,pair:"wrow",pain:"shoulder",
         cue:"Elbows 45°, 3 s down, 1 s pause just above the floor.",
         pinch:{name:"Incline push-up",reps:"to 1–2 RIR",note:"Hands on the bed or a bench."}},
-      {id:"wrow",name:"Table or towel-door row",m:"Back · biceps",sets:[3,3],reps:"8–12",rir:"1",rest:75,pair:"wpu",
+      {id:"wrow",unit:"bw",name:"Table or towel-door row",m:"Back · biceps",sets:[3,3],reps:"8–12",rir:"1",rest:75,pair:"wpu",
         cue:"Lie under a sturdy table and pull the chest to the edge, or loop a towel round a closed door's handles and lean back. Test the anchor first."},
-      {id:"wbss",name:"Bulgarian split squat",m:"Quads · glutes",sets:[3,3],reps:"10–15 / leg",rir:"1",rest:75,pain:"knee",
+      {id:"wbss",unit:"bw",name:"Bulgarian split squat",m:"Quads · glutes",sets:[3,3],reps:"10–15 / leg",rir:"1",rest:75,pain:"knee",
         cue:"Rear foot on a chair or the bed, slow down, front shin vertical.",
         pinch:{name:"Reverse lunge, short step",reps:"10–12 / leg",note:"Smaller range."}},
-      {id:"wslr",name:"Single-leg Romanian deadlift",m:"Hamstrings · glutes",sets:[3,3],reps:"10–12 / leg",rir:"1",rest:60,pair:"wyt",
+      {id:"wslr",unit:"bw",name:"Single-leg Romanian deadlift",m:"Hamstrings · glutes",sets:[3,3],reps:"10–12 / leg",rir:"1",rest:60,pair:"wyt",
         cue:"Hinge on one leg, back flat, reach the hands toward the floor, 3 s down."},
-      {id:"wyt",name:"Prone Y–T raise",m:"Lower traps · rear delts",sets:[2,2],reps:"10 each",rir:"1",rest:60,pair:"wslr",
+      {id:"wyt",unit:"bw",name:"Prone Y–T raise",m:"Lower traps · rear delts",sets:[2,2],reps:"10 each",rir:"1",rest:60,pair:"wslr",
         cue:"Face down, thumbs up, lift the arms in a Y then a T. Small, controlled."},
-      {id:"wglb",name:"Single-leg glute bridge",m:"Glutes",sets:[3,3],reps:"12–15 / leg",rir:"0–1",rest:45,pair:"wclf",cue:"Drive through the heel, 2 s squeeze."},
-      {id:"wclf",name:"Single-leg calf raise",m:"Calves",sets:[3,3],reps:"15–20 / leg",rir:"0",rest:45,pair:"wglb",cue:"On a step, 2 s stretch at the bottom."},
-      {id:"wpl",name:"Plank",m:"Core",sets:[2,2],reps:"45 s",rir:"—",rest:30,cue:"Ribs down, squeeze the glutes, breathe."}
+      {id:"wglb",unit:"bw",name:"Single-leg glute bridge",m:"Glutes",sets:[3,3],reps:"12–15 / leg",rir:"0–1",rest:45,pair:"wclf",cue:"Drive through the heel, 2 s squeeze."},
+      {id:"wclf",unit:"bw",name:"Single-leg calf raise",m:"Calves",sets:[3,3],reps:"15–20 / leg",rir:"0",rest:45,pair:"wglb",cue:"On a step, 2 s stretch at the bottom."},
+      {id:"wpl",unit:"time",name:"Plank",m:"Core",sets:[2,2],reps:"45 s",rir:"—",rest:30,cue:"Ribs down, squeeze the glutes, breathe."}
     ]
   },
   vacationRules:[
@@ -429,7 +457,7 @@ const LS_KEY = "tony-log-v10";
 const DEFAULT_SETTINGS = {startDate:"2026-12-01",days:[0,1,3,4],handles:false,restOn:true,beep:true,awake:true,restOv:{}};
 let store = {settings:Object.assign({},DEFAULT_SETTINGS), sessions:{}, checkins:{}, weights:{}, coach:{}};
 let db=null, dlc=null, dbNote="";
-const state = {route:"today", date:todayStr(), calMonth:null, calSel:null, block:null, expanded:{}, finishing:false, restTimer:null, paused:false};
+const state = {route:"today", sid:null, date:todayStr(), calMonth:null, calSel:null, block:null, expanded:{}, finishing:false, restTimer:null, paused:false};
 const writeChain = {};
 
 function pad(n){return String(n).padStart(2,"0")}
@@ -499,6 +527,34 @@ function weekStats(wk){
   const target=vac?2:(store.settings.days||[]).length||4;
   return{done,target,vac};
 }
+const CARDIO=[["jog","Easy jog"],["incline","Incline walk"],["rower","Rower"],["bike","Bike"],["walk","Walk"],["kayak","Kayaking"],["swim","Swimming"],["other","Other"]];
+function S_extra(s){const S=s&&PLAN.sessions[s.type];return !S||!!S.vac||!!S.extra}
+function extrasFor(ds){return Object.keys(store.sessions).filter(k=>k!==ds&&store.sessions[k].date===ds).map(k=>Object.assign({key:k},store.sessions[k]))}
+function lastKnee(ds){let b=null;Object.values(store.sessions).forEach(x=>{if(x.status==="done"&&typeof x.knee==="number"&&x.date<ds&&(!b||x.date>b.date))b=x});return b?b.knee:0}
+function weekExtras(wk){let bonus=0,cmin=0,km=0;Object.values(store.sessions).forEach(x=>{if(x.date<wk||x.date>addDays(wk,6))return;if(x.type==="BX"&&x.status==="done")bonus++;if(x.status==="cardio"&&x.cardio)cmin+=x.cardio.min||0;if(x.vac&&x.vac.kind==="active")cmin+=x.vac.min||0;if(x.status==="done"&&x.jog)km+=x.jog});return{bonus,cmin,km:Math.round(km*10)/10}}
+function nextMainAfter(ds){for(let i=1;i<=7;i++){const d=addDays(ds,i),t=effType(d);if(t&&PLAN.order.includes(t))return{d,t,i}}return null}
+function bonusAdvice(ds){
+  const main=sess(ds),nx=nextMainAfter(ds),up=t=>t==="UA"||t==="UB";
+  if(main&&main.status==="done"&&up(main.type))return{ok:false,t:"You trained upper body today. Better tomorrow, or the day after a Lower session."};
+  if(nx&&nx.i===1&&up(nx.t))return{ok:false,t:PLAN.sessions[nx.t].name+" is tomorrow. If you do it, keep it light: stop every set 2–3 reps short."};
+  return{ok:true,t:"Good day for it. Arms and delts will be recovered before your next upper session."};
+}
+function addSheet(ds){
+  state.addDate=ds; const adv=bonusAdvice(ds), c=(sess(ds+"_c")||{}).cardio||{};
+  sheet(`<div><div class="eyebrow">${esc(fmt(ds,{weekday:"long",day:"numeric",month:"short"}))}</div><h2>Add to this day</h2></div>
+  <button class="option" data-act="add-bonus"><span class="ic" style="background:var(--accent-soft);color:var(--accent)">${I.bolt}</span><span class="grow"><b>Bonus · Arms & Delts</b><br><span class="small muted">~35 min · side delts, rear delts, biceps, triceps, calves</span><br><span class="small" style="color:${adv.ok?"var(--done)":"var(--part)"}">${esc(adv.t)}</span></span></button>
+  <button class="option" data-act="add-cardio"><span class="ic">${I.wave}</span><span class="grow"><b>Cardio</b><br><span class="small muted">Jog, incline walk, rower, bike, kayak, swim</span></span></button>
+  <div id="cardioBox" hidden class="stack"><div class="grid2"><label class="f"><span>Type</span><select id="cardio-kind">${CARDIO.map(a=>`<option value="${a[0]}" ${c.kind===a[0]?"selected":""}>${a[1]}</option>`).join("")}</select></label><label class="f"><span>Minutes</span><input type="number" id="cardio-min" inputmode="numeric" value="${esc(c.min||"")}" placeholder="25"></label></div><div class="f"><span class="tiny muted" style="font-weight:600">Effort</span><div class="seg" data-seg="effort" id="cardio-eff" data-val="${esc(c.effort||"easy")}">${["easy","moderate","hard"].map(e=>`<button type="button" class="${(c.effort||"easy")===e?"on":""}" data-v="${e}" style="font-family:var(--font-body)">${e[0].toUpperCase()+e.slice(1)}</button>`).join("")}</div></div><p class="tiny muted">Easy = you can talk in full sentences. Knee sore? Incline walk or rower, not running.</p><button class="btn primary" data-act="cardio-save">Save cardio</button></div>
+  <button class="option" data-act="add-mob"><span class="ic">${I.body}</span><span class="grow"><b>Mobility & Core</b><br><span class="small muted">15 min · hips, upper back, shoulders, core. Good on a rest day.</span></span></button>
+  <p class="tiny muted">Your 4 main sessions keep their order whatever you add. Extras never push them back.</p>`);
+}
+function extrasCard(ds){
+  const xs=extrasFor(ds); if(!xs.length)return "";
+  return `<div class="card"><div class="eyebrow">Also on this day</div>${xs.map(x=>{
+    if(x.status==="cardio"&&x.cardio){const k=(CARDIO.find(a=>a[0]===x.cardio.kind)||["","Cardio"])[1];return `<div class="row between"><span><b class="small">${esc(k)}</b> <span class="small muted">· ${x.cardio.min||"?"} min · ${esc(x.cardio.effort||"easy")}</span></span><span class="row"><button class="btn sm ghost" data-act="add-open" data-date="${ds}">Edit</button><button class="btn sm ghost danger" data-act="extra-del" data-key="${x.key}">Remove</button></span></div>`}
+    const S=PLAN.sessions[x.type]||{name:"Session"},st=x.status==="done"?`<span class="pill done">Done${x.dur?" · "+mmss(x.dur):""}</span>`:`<span class="pill part">In progress</span>`;
+    return `<div class="row between"><span><b class="small">${esc(S.name)}</b></span><span class="row">${st}<button class="btn sm soft" data-act="open-workout" data-key="${x.key}">${x.status==="done"?"View":"Resume"}</button></span></div>`}).join('<div class="divider"></div>')}</div>`;
+}
 function streak(){
   let n=0,wk=addDays(weekKey(todayStr()),-7);
   for(let i=0;i<52;i++){if(wk<weekKey(store.settings.startDate))break;const w=weekStats(wk);if(w.done>=w.target){n++;wk=addDays(wk,-7)}else break}
@@ -507,9 +563,9 @@ function streak(){
 }
 function exFor(type,id){return(PLAN.exercises[type]||[]).find(e=>e.id===id)}
 function view(e,s){ // resolved exercise for display: handles/no-handles and pinch swaps
-  let v={id:e.id,name:e.name,reps:e.reps,note:null,variant:"main"};
-  if(e.needsHandles&&!store.settings.handles&&e.noHandles){v={id:e.id,name:e.noHandles.name,reps:e.noHandles.reps,note:e.noHandles.note,variant:"noHandles"}}
-  if(s&&s.swaps&&s.swaps[e.id]&&e.pinch){v={id:e.id,name:e.pinch.name,reps:e.pinch.reps,note:e.pinch.note,variant:"pinch"}}
+  let v={id:e.id,name:e.name,reps:e.reps,note:null,variant:"main",unit:e.unit||"kg"};
+  if(e.needsHandles&&!store.settings.handles&&e.noHandles){v={id:e.id,name:e.noHandles.name,reps:e.noHandles.reps,note:e.noHandles.note,variant:"noHandles",unit:e.noHandles.unit||e.unit||"kg"}}
+  if(s&&s.swaps&&s.swaps[e.id]&&e.pinch){v={id:e.id,name:e.pinch.name,reps:e.pinch.reps,note:e.pinch.note,variant:"pinch",unit:e.pinch.unit||e.unit||"kg"}}
   return v;
 }
 function setCount(e,ds){return weekIdx(ds)<2?e.sets[0]:e.sets[1]}
@@ -531,6 +587,7 @@ function hintFor(e,v,ds){
   const done=last.filter(x=>x&&x.r); if(!done.length)return null;
   const w=done[0].w; const all=done.every(x=>+x.r>=rr[1]); const below=done.some(x=>+x.r<rr[0]);
   const top=done.reduce((a,x)=>(+x.w||0)>(+a.w||0)?x:a,done[0]),tw=top.w;
+  if(all&&v.unit==="bw"&&!tw)return{t:"You hit "+rr[1]+" on every set last time. Make it harder today: slower (3 s down), a pause, one leg/arm at a time, or hold a weight.",up:true,short:"Make it harder"};
   if(all)return{t:"You hit "+rr[1]+" on every set last time"+(tw?" at "+tw+" kg":"")+". Add load today: machine +2.5–5 kg, dumbbells +2.5 kg, band shorter grip.",up:true,short:"Add load"+(tw?" (last "+tw+" kg)":"")};
   if(below)return{t:"Last time dipped below "+rr[0]+". Keep "+(w?w+" kg":"the same load")+" and aim for "+rr[0]+"+ on every set.",down:true,short:"Hold "+(w?w+" kg":"the load")+", reach "+rr[0]+"+"};
   return{t:"Same load"+(w?" ("+w+" kg)":"")+", beat last time by one rep on at least one set."};
@@ -597,12 +654,12 @@ function renderHome(){
   let h=header(isToday?"Today":fmt(ds,{weekday:"long",day:"numeric",month:"short"}),`${phase.name} · Week ${ds<store.settings.startDate?"0 (starts "+fmt(store.settings.startDate,{day:"numeric",month:"short"})+")":wk}`);
   // week hero
   const dn=["S","M","T","W","T","F","S"];
-  let strip="";for(let i=0;i<7;i++){const d=addDays(wkKey,i),s=dayStatus(d);strip+=`<div class="d ${s} ${d===today?"today":""}"><span>${dn[i]}</span><i></i></div>`}
-  h+=`<div class="card raised"><div class="hero">${ring(ws.done,ws.target,ws.vac)}<div class="stack"><div class="row between"><h2>${ws.vac?"Vacation week":"This week"}</h2>${st?`<span class="pill accent">${st}-week streak</span>`:""}</div><p class="small muted">${ws.vac?"Target is 2 sessions. One or two hard sessions keep what you built.":ws.done>=ws.target?"Week complete. Recover well.":(ws.target-ws.done)+" session"+(ws.target-ws.done===1?"":"s")+" to go."}</p></div></div><div class="daystrip">${strip}</div></div>`;
+  let strip="";for(let i=0;i<7;i++){const d=addDays(wkKey,i),s=dayStatus(d);strip+=`<div class="d ${s} ${d===today?"today":""}"><span>${dn[i]}</span><i></i>${extrasFor(d).length?'<b class="xd"></b>':'<b class="xd off"></b>'}</div>`}
+  h+=`<div class="card raised"><div class="hero">${ring(ws.done,ws.target,ws.vac)}<div class="stack"><div class="row between"><h2>${ws.vac?"Vacation week":"This week"}</h2>${st?`<span class="pill accent">${st}-week streak</span>`:""}</div><p class="small muted">${ws.vac?"Target is 2 sessions. One or two hard sessions keep what you built.":ws.done>=ws.target?"Week complete. Recover well.":(ws.target-ws.done)+" session"+(ws.target-ws.done===1?"":"s")+" to go."}</p>${(()=>{const x=weekExtras(wkKey),parts=[];if(x.bonus)parts.push(x.bonus+" bonus");if(x.cmin)parts.push(x.cmin+" min cardio");if(x.km)parts.push(x.km+" km warm-up jog");return parts.length?`<p class="tiny" style="color:var(--accent);font-weight:600">+ ${parts.join(" · ")}</p>`:""})()}</div></div><div class="daystrip">${strip}</div></div>`;
   const flag=painFlag(); if(flag)h+=`<div class="banner miss">${esc(flag)}</div>`;
   // day nav
   h+=`<div class="row between"><button class="btn sm soft" data-act="day" data-n="-1" aria-label="Previous day">${I.left}</button><span class="small muted grow" style="text-align:center">${isToday?fmt(ds,{weekday:"long",day:"numeric",month:"long"}):`<button class="btn sm ghost" data-act="goto-today">Back to today</button>`}</span><button class="btn sm soft" data-act="day" data-n="1" aria-label="Next day">${I.right}</button></div>`;
-  h+=sessionCard(ds);
+  h+=sessionCard(ds)+extrasCard(ds);
   h+=weightCard(ds);
   return `<div class="view">${h}</div>`;
 }
@@ -615,10 +672,10 @@ function sessionCard(ds){
   }
   if(s&&s.status==="done"){
     const sm=summary(s);
-    return `<div class="card raised session-card"><div class="row between"><span class="pill ${s.vac?"vac":"done"}">Completed</span><span class="small muted">${sm.dur?mmss(sm.dur):""}</span></div><span class="title">${esc(PLAN.sessions[s.type]?PLAN.sessions[s.type].name:"Session")}</span><div class="statgrid"><div class="stat"><b>${sm.sets}</b><span>sets</span></div><div class="stat"><b>${Math.round(sm.vol).toLocaleString()}</b><span>kg volume</span></div><div class="stat"><b>${sm.prs.length}</b><span>PRs</span></div></div>${sm.prs.length?`<p class="small">${sm.prs.slice(0,3).map(p=>"New best: "+esc(p)).join("<br>")}</p>`:""}<div class="row"><button class="btn soft grow" data-act="open-workout">View / edit</button></div></div>`;
+    return `<div class="card raised session-card"><div class="row between"><span class="pill ${s.vac?"vac":"done"}">Completed</span><span class="small muted">${sm.dur?mmss(sm.dur):""}</span></div><span class="title">${esc(PLAN.sessions[s.type]?PLAN.sessions[s.type].name:"Session")}</span><div class="statgrid"><div class="stat"><b>${sm.sets}</b><span>sets</span></div><div class="stat"><b>${Math.round(sm.vol).toLocaleString()}</b><span>kg volume</span></div><div class="stat"><b>${sm.prs.length}</b><span>PRs</span></div></div>${sm.prs.length?`<p class="small">${sm.prs.slice(0,3).map(p=>"New best: "+esc(p)).join("<br>")}</p>`:""}<div class="row"><button class="btn soft grow" data-act="open-workout">View / edit</button><button class="btn soft" data-act="add-open">+ Add</button></div></div>`;
   }
   if(!type){
-    return `<div class="card raised session-card"><div class="row between"><span class="pill neutral">Rest day</span></div><span class="title">Recover</span><p class="small muted">8,000–10,000 steps. Eat the rest-day target (${phaseFor(ds).kcalRest} kcal).</p><label class="f"><span>Train anyway</span><select id="pickType">${PLAN.order.map(t=>`<option value="${t}">${PLAN.sessions[t].name}</option>`).join("")}</select></label><div class="row"><button class="btn soft grow" data-act="train-anyway">Start this session</button><button class="btn soft grow" data-act="vac-open">Vacation</button></div></div>`;
+    return `<div class="card raised session-card"><div class="row between"><span class="pill neutral">Rest day</span></div><span class="title">Recover</span><p class="small muted">8,000–10,000 steps. Eat the rest-day target (${phaseFor(ds).kcalRest} kcal).</p><label class="f"><span>Train anyway</span><select id="pickType">${PLAN.order.map(t=>`<option value="${t}">${PLAN.sessions[t].name}</option>`).join("")}</select></label><div class="row"><button class="btn soft grow" data-act="train-anyway">Start this session</button><button class="btn primary grow" data-act="add-open">+ Add bonus / cardio</button></div><button class="btn sm ghost" style="align-self:flex-start" data-act="vac-open">Vacation day</button></div>`;
   }
   const S=PLAN.sessions[type],bl=blocks(type);
   const inprog=s&&s.status==="in_progress";
@@ -631,7 +688,7 @@ function sessionCard(ds){
     ${coachBox}
     <button class="btn primary xl" data-act="start">${I.play}${inprog?"Resume workout":"Start workout"}</button>
     <details><summary>See the ${(PLAN.exercises[type]||[]).length} exercises</summary><div class="exlist" style="margin-top:8px">${list}</div></details>
-    <div class="row"><button class="btn sm ghost" data-act="vac-open">Vacation</button><button class="btn sm ghost" data-act="skip">Skip today</button>${s?`<button class="btn sm ghost" data-act="clear-day">Clear log</button>`:""}<select id="typeSel" class="grow" aria-label="Change session" style="min-height:36px;padding:4px 8px;font-size:.85rem">${PLAN.order.map(t=>`<option value="${t}" ${t===type?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></div></div>`;
+    <div class="row"><button class="btn sm soft" data-act="add-open">+ Add</button><button class="btn sm ghost" data-act="vac-open">Vacation</button><button class="btn sm ghost" data-act="skip">Skip today</button>${s?`<button class="btn sm ghost" data-act="clear-day">Clear log</button>`:""}<select id="typeSel" class="grow" aria-label="Change session" style="min-height:36px;padding:4px 8px;font-size:.85rem">${PLAN.order.map(t=>`<option value="${t}" ${t===type?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></div></div>`;
 }
 function weightCard(ds){
   const w=store.weights[ds]||{},c=store.checkins[weekKey(ds)]||{};
@@ -667,8 +724,9 @@ function rowsFor(bl,s,ds){
 function setVal(s,id,k){return((s.ex&&s.ex[id]&&s.ex[id].sets)||[])[k]||{}}
 function blockDone(bl,s,ds){return rowsFor(bl,s,ds).every(r=>setVal(s,r.e.id,r.k).ok)}
 function renderWorkout(){
-  const ds=state.date,s=sess(ds);
+  const s=sess(state.sid);
   if(!s){state.route="today";return renderHome()}
+  const ds=s.date;
   if(state.finishing)return renderFinish(s);
   const type=s.type,S=PLAN.sessions[type],bl=blocks(type);
   if(state.block==null)state.block=Math.min(s.cur||0,bl.length-1);
@@ -676,12 +734,12 @@ function renderWorkout(){
   const dots=bl.map((b,i)=>`<button class="${i===bi?"cur":blockDone(b,s,ds)?"done":""}" data-act="goblock" data-i="${i}" aria-label="Block ${i+1}"></button>`).join("");
   const rows=rowsFor(cur,s,ds),next=rows.find(r=>!setVal(s,r.e.id,r.k).ok);
   let h=`<div class="wk"><div class="wk-top"><div class="row between"><button class="icon-btn" data-act="leave" aria-label="Back to Today">${I.close}</button><div style="text-align:center"><div class="tiny muted">${esc(S.name)}</div><div class="wk-clock" data-clock>${editing?mmss(s.dur||0):"0:00"}</div></div>${editing?`<span style="width:42px"></span>`:`<button class="icon-btn" data-act="pause" aria-label="Pause">${I.pause}</button>`}</div><div class="dots">${dots}</div></div><div class="wk-body"><div id="dbnote"></div>`;
-  if(bi===0){h+=`<details class="card" ${s.prehabSeen?"":"open"}><summary>Warm-up · 6 min</summary><ul class="clean small" style="margin-top:8px">${PLAN.prehab[S.prehab].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="tiny muted">First exercise: one set of 12 at ~50% and one of 6 at ~75% before the working sets. They don't count.</p></details>`}
+  if(bi===0&&S.prehab){const lk=lastKnee(ds);h+=`<details class="card" ${s.prehabSeen?"":"open"}><summary>Warm-up · 8–10 min</summary>${lk>=3?`<div class="banner warn" style="margin-top:8px">Knee was ${lk}/10 last time. Walk on an incline or use the rower instead of jogging today.</div>`:""}<ul class="clean small" style="margin-top:8px"><li>~1 km easy jog (6.5–7 km/h) or incline walk</li>${PLAN.prehab[S.prehab].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="tiny muted">Log your warm-up sets in the W row. They don't count toward your numbers.</p></details>`}
   if(cur.length>1)h+=`<div class="row"><span class="pill accent">Superset</span><span class="small muted">A then B, then rest. Repeat.</span></div>`;
   cur.forEach((e,j)=>{
     const v=view(e,s),hint=hintFor(e,v,ds),last=lastSets(e.id,ds,v.variant),exp=state.expanded[e.id];
     const q=encodeURIComponent(v.name.replace(/\(.*?\)/g,"").replace(/,.*$/,"")+" proper form");
-    h+=`<div class="ex-card ${cur.length>1?"paired":""}"><div class="stack" style="gap:4px"><div class="row between"><span class="eyebrow">${cur.length>1?"ABC"[j]+" · ":""}${bi+1} of ${bl.length}</span>${e.pain?`<span class="pill ${e.pain==="shoulder"?"part":"vac"}">watch ${e.pain}</span>`:""}</div><div class="ex-name">${esc(v.name)}</div><div class="ex-meta small muted"><span class="target">${setCount(e,ds)} × ${esc(v.reps)}</span><span>· RIR ${esc(e.rir)}</span><span>· ${esc(e.m)}</span></div></div>
+    h+=`<div class="ex-card ${cur.length>1?"paired":""}"><div class="stack" style="gap:4px"><div class="row between"><span class="eyebrow">${cur.length>1?"ABC"[j]+" · ":""}${bi+1} of ${bl.length}</span>${e.pain?`<span class="pill ${e.pain==="shoulder"?"part":"vac"}">watch ${e.pain}</span>`:""}</div><div class="ex-name">${esc(v.name)}</div><div class="ex-meta small muted"><span class="target">${setCount(e,ds)} × ${esc(v.reps)}</span>${e.rir&&e.rir!=="—"?`<span>· RIR ${esc(e.rir)}</span>`:""}<span>· ${esc(e.m)}</span></div></div>
       ${v.note?`<div class="banner info">${esc(v.note)}</div>`:""}
       ${(store.coach&&store.coach[type]&&store.coach[type].ex&&store.coach[type].ex[e.id])?`<div class="banner info"><b>Coach:</b> ${esc(store.coach[type].ex[e.id])}</div>`:""}
       ${hint?`<div class="hint">${hint.up?I.up:I.bolt}<span>${esc(hint.t)}</span></div>`:""}
@@ -690,13 +748,18 @@ function renderWorkout(){
     </div>`;
   });
   // set table
-  h+=`<div class="ex-card"><div class="sets"><span class="h">Set</span><span class="h">kg</span><span class="h">Reps</span><span class="h">Done</span>`;
+  const allTime=rows.every(r=>view(r.e,s).unit==="time");
+  h+=`<div class="ex-card"><div class="sets"><span class="h">Set</span><span class="h">${allTime?"":"kg"}</span><span class="h">${allTime?"Seconds":"Reps"}</span><span class="h">Done</span>`;
+  if(bi===0&&!S.vac&&type!=="MO"){const w=s.warm||{},e0=cur[0];
+    h+=`<span class="lbl">W<small>warm-up</small></span><input type="number" inputmode="decimal" step="0.5" placeholder="kg" value="${esc(w.w==null?"":w.w)}" data-warm="1" data-f="w" aria-label="Warm-up kg"><input type="number" inputmode="numeric" placeholder="reps" value="${esc(w.r==null?"":w.r)}" data-warm="1" data-f="r" aria-label="Warm-up reps"><span class="tiny faint" style="text-align:center">not<br>counted</span>`}
   rows.forEach(r=>{
     const v=view(r.e,s),val=setVal(s,r.e.id,r.k),lv=(lastSets(r.e.id,ds,v.variant)||[])[r.k]||{};
-    const isCur=next&&next.e.id===r.e.id&&next.k===r.k;
-    h+=`<span class="lbl">${r.tag}${r.k+1}${r.tag?`<small>${esc(v.name.split(/[ ,]/)[0])}</small>`:""}</span><input type="number" inputmode="decimal" step="0.5" placeholder="${esc(lv.w||"")}" value="${esc(val.w==null?"":val.w)}" data-f="w" data-id="${r.e.id}" data-k="${r.k}" aria-label="${esc(v.name)} set ${r.k+1} kg" class="${val.ok?"row-done":""}"><input type="number" inputmode="numeric" placeholder="${esc(lv.r||"")}" value="${esc(val.r==null?"":val.r)}" data-f="r" data-id="${r.e.id}" data-k="${r.k}" aria-label="${esc(v.name)} set ${r.k+1} reps" class="${val.ok?"row-done":""}"><button class="ok ${val.ok?"on":""} ${isCur?"cur-row":""}" data-act="tick" data-id="${r.e.id}" data-k="${r.k}" data-blk="${bi}" aria-label="Set ${r.k+1} done">${I.check}</button>`;
+    const isCur=next&&next.e.id===r.e.id&&next.k===r.k,u=v.unit;
+    const sub=r.tag?esc(v.name.split(/[ ,]/)[0]):u==="time"?"sec":u==="bw"?"body wt":"";
+    const wIn=u==="time"?`<span class="lbl faint">—</span>`:`<input type="number" inputmode="decimal" step="0.5" placeholder="${esc(lv.w||(u==="bw"?"+kg":""))}" value="${esc(val.w==null||(u==="bw"&&val.w===0)?"":val.w)}" data-f="w" data-id="${r.e.id}" data-k="${r.k}" aria-label="${esc(v.name)} set ${r.k+1} ${u==="bw"?"extra kg":"kg"}" class="${val.ok?"row-done":""}">`;
+    h+=`<span class="lbl">${r.tag}${r.k+1}${sub?`<small>${sub}</small>`:""}</span>${wIn}<input type="number" inputmode="numeric" placeholder="${esc(lv.r||(u==="time"?"sec":""))}" value="${esc(val.r==null?"":val.r)}" data-f="r" data-id="${r.e.id}" data-k="${r.k}" aria-label="${esc(v.name)} set ${r.k+1} ${u==="time"?"seconds":"reps"}" class="${val.ok?"row-done":""}"><button class="ok ${val.ok?"on":""} ${isCur?"cur-row":""}" data-act="tick" data-id="${r.e.id}" data-k="${r.k}" data-blk="${bi}" aria-label="Set ${r.k+1} done">${I.check}</button>`;
   });
-  h+=`</div><p class="tiny muted">Grey numbers are last time's. Tap ✓ to log them as-is, or type new ones first.</p></div>`;
+  h+=`</div><p class="tiny muted">Grey numbers are last time's. Tap ✓ to log them as they are. Bodyweight: leave kg empty. Timed: enter seconds.</p></div>`;
   const lastBlock=bi===bl.length-1;
   h+=`<div class="wk-nav"><button class="btn soft" data-act="goblock" data-i="${bi-1}" ${bi===0?"disabled":""}>${I.left}Back</button>${lastBlock?`<button class="btn primary" data-act="finish-open">${editing?"Update":"Finish workout"}</button>`:`<button class="btn ${blockDone(cur,s,ds)?"primary":"soft"}" data-act="goblock" data-i="${bi+1}">Next${I.right}</button>`}</div>`;
   if(!lastBlock)h+=`<button class="btn sm ghost" style="align-self:center" data-act="finish-open">Finish early</button>`;
@@ -709,7 +772,7 @@ function renderFinish(s){
     <h1>${s.status==="done"?"Session saved":"Nice work"}</h1>
     <div class="statgrid"><div class="stat"><b>${mmss(dur)}</b><span>time</span></div><div class="stat"><b>${sm.sets}</b><span>sets</span></div><div class="stat"><b>${Math.round(sm.vol).toLocaleString()}</b><span>kg volume</span></div></div>
     ${sm.prs.length?`<div class="card"><h3>New bests</h3><ul class="clean small">${sm.prs.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}
-    <div class="card"><label class="f"><span>Right shoulder pain today (0 = none)</span>${seg("shoulder",s.shoulder)}</label><label class="f"><span>Right knee pain today</span>${seg("knee",s.knee)}</label><label class="f"><span>Energy (1 = flat, 5 = great)</span>${seg("energy",s.energy,1,5)}</label><label class="f"><span>Notes: what pinched, what felt easy</span><textarea id="notes">${esc(s.notes||"")}</textarea></label></div>
+    <div class="card"><label class="f"><span>Right shoulder pain today (0 = none)</span>${seg("shoulder",s.shoulder)}</label><label class="f"><span>Right knee pain today</span>${seg("knee",s.knee)}</label><label class="f"><span>Energy (1 = flat, 5 = great)</span>${seg("energy",s.energy,1,5)}</label>${S_extra(s)?"":`<label class="f"><span>Warm-up jog, km (0 if none)</span><input type="number" id="jog" inputmode="decimal" step="0.1" value="${esc(s.jog==null?"":s.jog)}"></label>`}<label class="f"><span>Notes: what pinched, what felt easy</span><textarea id="notes">${esc(s.notes||"")}</textarea></label></div>
     <button class="btn primary xl" data-act="finish-save">${s.status==="done"?"Update session":"Save session"}</button>
     <button class="btn sm ghost danger" style="align-self:center" data-act="discard">${state.confirmDiscard?"Tap again to delete this session":"Discard session"}</button>
   </div></div>`;
@@ -728,7 +791,7 @@ function restLeft(){const rt=state.restTimer;if(!rt)return 0;return state.paused
 function startRest(sec,next,key){state.restTimer={end:Date.now()+sec*1000,total:sec,next,key,lastBeep:null};paintRest()}
 let lastTickSec=null;
 function tick(){
-  const s=sess(state.date);
+  const s=sess(state.sid);
   const el=elapsed(s);
   document.querySelectorAll("[data-clock]").forEach(c=>{if(s&&s.status!=="done")c.textContent=mmss(el)});
   const rt=state.restTimer;
@@ -755,13 +818,13 @@ function renderCalendar(){
   for(let d=1;d<=dim;d++){const ds=`${y}-${pad(m)}-${pad(d)}`,st=dayStatus(ds),t=effType(ds),s=sess(ds);
     if(st==="done"||st==="vtrain")done++; if(plannedType(ds)&&ds<=today)planned++; if(st==="vac"||st==="vtrain")vac++;
     const lab=st==="vac"?(s&&s.vac&&s.vac.kind==="active"?"ACT":s&&s.vac&&s.vac.kind==="rest"?"REST":"VAC"):(t?SHORT[t]:"");
-    h+=`<button class="d ${st} ${ds===today?"today":""} ${ds===state.calSel?"sel":""}" data-act="cal-sel" data-date="${ds}" aria-label="${fmt(ds,{weekday:"long",day:"numeric",month:"long"})}"><span>${d}</span><span class="t">${lab}</span></button>`}
-  h+=`</div><div class="legend"><span><i style="background:var(--done)"></i>Done</span><span><i style="background:var(--part)"></i>Started</span><span><i style="background:var(--miss)"></i>Missed</span><span><i style="background:var(--vac)"></i>Vacation</span><span><i style="background:var(--line)"></i>Planned / rest</span></div></div>`;
+    h+=`<button class="d ${st} ${ds===today?"today":""} ${ds===state.calSel?"sel":""}" data-act="cal-sel" data-date="${ds}" aria-label="${fmt(ds,{weekday:"long",day:"numeric",month:"long"})}"><span>${d}</span><span class="t">${lab}</span>${extrasFor(ds).length?'<b class="xd"></b>':""}</button>`}
+  h+=`</div><div class="legend"><span><i style="background:var(--done)"></i>Done</span><span><i style="background:var(--part)"></i>Started</span><span><i style="background:var(--miss)"></i>Missed</span><span><i style="background:var(--vac)"></i>Vacation</span><span><i style="background:var(--line)"></i>Planned / rest</span><span><i style="background:var(--accent);border-radius:50%"></i>Bonus / cardio</span></div></div>`;
   h+=`<div class="statgrid"><div class="stat"><b>${done}</b><span>sessions done</span></div><div class="stat"><b>${planned}</b><span>planned so far</span></div><div class="stat"><b>${vac}</b><span>vacation days</span></div></div>`;
   if(state.calSel){const ds=state.calSel,s=sess(ds)||{},t=effType(ds),st=dayStatus(ds);
     const lab={done:"Done",vtrain:"Vacation session",vac:"Vacation",miss:"Missed",part:"Started",active:"In progress",plan:"Planned",rest:"Rest"}[st];
     const pc={done:"done",vtrain:"vac",vac:"vac",miss:"miss",part:"part",active:"part",plan:"accent",rest:"neutral"}[st];
-    h+=`<div class="card"><div class="row between"><h3>${esc(fmt(ds,{weekday:"long",day:"numeric",month:"long"}))}</h3><span class="pill ${pc}">${lab}</span></div><p class="small muted">${t&&PLAN.sessions[t]?PLAN.sessions[t].name:"No session"}${s.dur?" · "+mmss(s.dur):""}${typeof s.shoulder==="number"?" · shoulder "+s.shoulder+"/10":""}${typeof s.knee==="number"?" · knee "+s.knee+"/10":""}${s.vac&&s.vac.kind==="active"?" · "+((ACTIVITY.find(a=>a[0]===s.vac.activity)||["","Activity"])[1])+(s.vac.min?" "+s.vac.min+" min":""):""}</p>${s.notes?`<p class="small">${esc(s.notes)}</p>`:""}<div class="row"><button class="btn primary grow" data-act="open-day" data-date="${ds}">Open this day</button><button class="btn soft" data-act="vac-open" data-date="${ds}">Vacation</button></div></div>`}
+    h+=`<div class="card"><div class="row between"><h3>${esc(fmt(ds,{weekday:"long",day:"numeric",month:"long"}))}</h3><span class="pill ${pc}">${lab}</span></div><p class="small muted">${t&&PLAN.sessions[t]?PLAN.sessions[t].name:"No session"}${s.dur?" · "+mmss(s.dur):""}${typeof s.shoulder==="number"?" · shoulder "+s.shoulder+"/10":""}${typeof s.knee==="number"?" · knee "+s.knee+"/10":""}${s.vac&&s.vac.kind==="active"?" · "+((ACTIVITY.find(a=>a[0]===s.vac.activity)||["","Activity"])[1])+(s.vac.min?" "+s.vac.min+" min":""):""}</p>${s.notes?`<p class="small">${esc(s.notes)}</p>`:""}<div class="row"><button class="btn primary grow" data-act="open-day" data-date="${ds}">Open this day</button><button class="btn soft" data-act="add-open" data-date="${ds}">+ Add</button><button class="btn soft" data-act="vac-open" data-date="${ds}">Vacation</button></div></div>`+extrasCard(ds)}
   return `<div class="view">${h}</div>`;
 }
 
@@ -809,7 +872,7 @@ function renderPlan(){
   const ph=phaseFor(todayStr()),s=store.settings,dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   let h=header("Plan "+PLAN.version,"4 days · Upper / Lower");
   h+=`<div class="card"><h3>Phases</h3><div class="tablewrap"><table><thead><tr><th>Phase</th><th>Dates</th><th>Train</th><th>Rest</th><th>P / C / F g</th></tr></thead><tbody>${PLAN.phases.map(p=>`<tr ${p.id===ph.id?'style="font-weight:600"':""}><td>${esc(p.name)}</td><td class="tiny">${esc(fmt(p.from,{day:"numeric",month:"short"}))} – ${esc(fmt(p.to,{day:"numeric",month:"short"}))}</td><td class="n">${p.kcal}</td><td class="n">${p.kcalRest}</td><td class="n tiny">${p.protein} / ${p.carbs} / ${p.fat}</td></tr>`).join("")}</tbody></table></div><p class="small muted">Expected: ~79–80 kg at the end of January, ~75 kg and visibly leaner by mid-April.</p></div>`;
-  ["UA","LA","UB","LB","VA","VB","VW"].forEach(t=>{const S=PLAN.sessions[t];h+=`<details class="card"><summary>${esc(S.name)} <span class="muted small" style="font-weight:500">· ${esc(S.focus)}</span></summary><div class="exlist" style="margin-top:8px">${blocks(t).map(b=>b.map((e,j)=>{const v=view(e,null);return `<div class="it"><span class="grow">${b.length>1?`<span class="pill accent tiny" style="margin-right:6px">${"AB"[j]}</span>`:""}${esc(v.name)}<div class="tiny muted">${esc(e.m)}</div></span><span class="num muted small">${e.sets[0]}→${e.sets[1]} × ${esc(v.reps)}</span></div>`}).join("")).join("")}</div></details>`});
+  ["UA","LA","UB","LB","BX","MO","VA","VB","VW"].forEach(t=>{const S=PLAN.sessions[t];h+=`<details class="card"><summary>${esc(S.name)} <span class="muted small" style="font-weight:500">· ${esc(S.focus)}</span></summary><div class="exlist" style="margin-top:8px">${blocks(t).map(b=>b.map((e,j)=>{const v=view(e,null);return `<div class="it"><span class="grow">${b.length>1?`<span class="pill accent tiny" style="margin-right:6px">${"AB"[j]}</span>`:""}${esc(v.name)}<div class="tiny muted">${esc(e.m)}</div></span><span class="num muted small">${e.sets[0]}→${e.sets[1]} × ${esc(v.reps)}</span></div>`}).join("")).join("")}</div></details>`});
   h+=`<details class="card"><summary>Vacation mode</summary><ul class="clean small" style="margin-top:8px">${PLAN.vacationRules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   h+=`<details class="card"><summary>Training rules</summary><ul class="clean small" style="margin-top:8px">${PLAN.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   const n=PLAN.nutrition;
@@ -858,24 +921,29 @@ function checkinSheet(ds){
 
 /* ===================== ACTIONS ===================== */
 function ensureSess(ds,type){let s=store.sessions[ds];if(!s){s={date:ds,type:type||effType(ds),ex:{},swaps:{}};store.sessions[ds]=s}s.ex=s.ex||{};s.swaps=s.swaps||{};return s}
-function persist(s){stamp(s);return dbWrite("sessions/"+s.date,s)}
+function persist(s){stamp(s);return dbWrite("sessions/"+(s.id||s.date),s)}
 let saveT=null;function persistSoon(s){clearTimeout(saveT);saveT=setTimeout(()=>persist(s),700)}
-function startWorkout(ds,type,vacKind){
+function ensureKey(key,ds,type){let s=store.sessions[key];if(!s){s={id:key,date:ds,type,ex:{},swaps:{}};store.sessions[key]=s}s.ex=s.ex||{};s.swaps=s.swaps||{};return s}
+function startWorkout(ds,type,vacKind,key){
   audioInit();
-  const s=ensureSess(ds,type);
+  key=key||ds;
+  const s=key===ds?ensureSess(ds,type):ensureKey(key,ds,type);
   if(type)s.type=type;
   if(vacKind)s.vac={kind:vacKind};
   if(s.status!=="done"&&s.status!=="in_progress"){s.status="in_progress";s.startedAt=Date.now();s.pausedMs=0;s.pausedAt=null;s.cur=0}
   if(s.status==="in_progress"&&!s.startedAt){s.startedAt=Date.now();s.pausedMs=0;s.pausedAt=null}
-  persist(s); state.date=ds; state.block=null; state.finishing=false; state.paused=!!s.pausedAt;
+  if(s.jog==null&&!S_extra(s))s.jog=1;
+  persist(s); state.date=ds; state.sid=key; state.block=null; state.finishing=false; state.paused=!!s.pausedAt;
   location.hash="workout"; wakeOn();
 }
 function leaveWorkout(){state.restTimer=null;state.finishing=false;wakeOff();layer.innerHTML="";location.hash="today"}
 
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.matches(".sets input")){const s=ensureSess(state.date);const id=t.dataset.id,k=+t.dataset.k,ex=(s.ex[id]=s.ex[id]||{sets:[]});const e2=exFor(s.type,id);ex.variant=e2?view(e2,s).variant:"main";ex.sets[k]=ex.sets[k]||{};ex.sets[k][t.dataset.f]=t.value===""?"":+t.value;persistSoon(s)}
-  else if(t.id==="notes"){const s=sess(state.date);if(s){s.notes=t.value;persistSoon(s)}}
+  if(t.matches(".sets input")&&t.dataset.warm){const s=sess(state.sid);if(s){s.warm=s.warm||{};s.warm[t.dataset.f]=t.value===""?"":+t.value;persistSoon(s)}}
+  else if(t.matches(".sets input")){const s=sess(state.sid);const id=t.dataset.id,k=+t.dataset.k,ex=(s.ex[id]=s.ex[id]||{sets:[]});const e2=exFor(s.type,id);ex.variant=e2?view(e2,s).variant:"main";ex.sets[k]=ex.sets[k]||{};ex.sets[k][t.dataset.f]=t.value===""?"":+t.value;persistSoon(s)}
+  else if(t.id==="jog"){const s=sess(state.sid);if(s){s.jog=t.value===""?null:+t.value;persistSoon(s)}}
+  else if(t.id==="notes"){const s=sess(state.sid);if(s){s.notes=t.value;persistSoon(s)}}
 });
 document.addEventListener("change",e=>{
   const t=e.target;
@@ -888,14 +956,15 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act],.seg button,#st-days button");if(!b)return;
   // segmented controls
   const segEl=b.closest(".seg[data-seg]");
-  if(segEl&&b.dataset.v!==undefined){const s=sess(state.date);if(!s)return;const f=segEl.dataset.seg,v=+b.dataset.v;s[f]=v;segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on"+(f!=="energy"&&v>=5?" hot":"");persistSoon(s);return}
+  if(segEl&&segEl.dataset.seg==="effort"&&b.dataset.v!==undefined){segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on";segEl.dataset.val=b.dataset.v;return}
+  if(segEl&&b.dataset.v!==undefined){const s=sess(state.sid);if(!s)return;const f=segEl.dataset.seg,v=+b.dataset.v;s[f]=v;segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on"+(f!=="energy"&&v>=5?" hot":"");persistSoon(s);return}
   if(b.closest("#st-days")&&b.dataset.d!==undefined){b.classList.toggle("on");return}
   const act=b.dataset.act;
   switch(act){
     case "day": state.date=addDays(state.date,+b.dataset.n); render(); break;
     case "goto-today": state.date=todayStr(); render(); break;
     case "start": startWorkout(state.date,effType(state.date)); break;
-    case "open-workout": state.date=state.date; state.block=0; location.hash="workout"; break;
+    case "open-workout": state.sid=b.dataset.key||state.date; state.block=0; location.hash="workout"; break;
     case "train-anyway": startWorkout(state.date,document.getElementById("pickType").value); break;
     case "skip": {const s=ensureSess(state.date);s.status="skipped";await persist(s);toast("Marked skipped. Shift the week forward if you can.");render();break}
     case "clear-day": {delete store.sessions[state.date];await dbWrite("sessions/"+state.date,null);toast("Cleared");render();break}
@@ -908,22 +977,28 @@ document.addEventListener("click",async e=>{
     }
     case "vac-active-save": {const ds=state.vacDate,s=ensureSess(ds);s.status="vacation";s.type=null;s.vac={kind:"active",activity:document.getElementById("act-kind").value,min:+document.getElementById("act-min").value||null};await persist(s);closeSheet();toast("Active day logged");state.date=ds;if(state.route!=="today")location.hash="today";else render();break}
     case "sheet-close": closeSheet(); break;
+    case "add-open": addSheet(b.dataset.date||state.date); break;
+    case "add-bonus": closeSheet(); startWorkout(state.addDate,"BX",null,state.addDate+"_b"); break;
+    case "add-mob": closeSheet(); startWorkout(state.addDate,"MO",null,state.addDate+"_m"); break;
+    case "add-cardio": {const box=document.getElementById("cardioBox");if(box)box.hidden=false;layer.querySelectorAll(".option").forEach(o=>o.classList.toggle("sel",o===b));break}
+    case "cardio-save": {const ds=state.addDate,key=ds+"_c",eff=document.getElementById("cardio-eff");const c=ensureKey(key,ds,null);c.status="cardio";c.cardio={kind:document.getElementById("cardio-kind").value,min:+document.getElementById("cardio-min").value||0,effort:(eff&&eff.dataset.val)||"easy"};await persist(c);closeSheet();toast("Cardio logged");state.date=ds;if(state.route!=="today")location.hash="today";else render();break}
+    case "extra-del": {const k=b.dataset.key;delete store.sessions[k];await dbWrite("sessions/"+k,null);toast("Removed");render();break}
     case "checkin-open": checkinSheet(state.date); break;
     case "save-checkin": {const k=b.dataset.week,g=id=>document.getElementById(id).value,num=v=>v===""?"":+v;const c=stamp({week:k,waist:num(g("ci-waist")),sleep:num(g("ci-sleep")),steps:num(g("ci-steps")),notes:g("ci-notes")});store.checkins[k]=c;await dbWrite("checkins/"+k,c);closeSheet();toast("Check-in saved");render();break}
     case "save-weight": {const v=document.getElementById("wkg").value,ds=state.date;if(v===""){delete store.weights[ds];await dbWrite("weights/"+ds,null)}else{store.weights[ds]=stamp({date:ds,kg:+v});await dbWrite("weights/"+ds,store.weights[ds])}toast("Weight saved");state.keepScroll=true;render();break}
     /* workout */
     case "leave": leaveWorkout(); break;
-    case "goblock": {const i=+b.dataset.i,bl=blocks(sess(state.date).type);if(i<0||i>=bl.length)break;state.block=i;const s=sess(state.date);s.cur=i;if(i>0)s.prehabSeen=true;persistSoon(s);render();break}
+    case "goblock": {const i=+b.dataset.i,bl=blocks(sess(state.sid).type);if(i<0||i>=bl.length)break;state.block=i;const s=sess(state.sid);s.cur=i;if(i>0)s.prehabSeen=true;persistSoon(s);render();break}
     case "cue": state.expanded[b.dataset.id]=!state.expanded[b.dataset.id]; state.noScrollReset=true; render(); break;
-    case "swap": {const s=sess(state.date);s.swaps=s.swaps||{};s.swaps[b.dataset.id]=!s.swaps[b.dataset.id];persist(s);state.noScrollReset=true;render();toast(s.swaps[b.dataset.id]?"Swapped for today":"Back to the main exercise");break}
+    case "swap": {const s=sess(state.sid);s.swaps=s.swaps||{};s.swaps[b.dataset.id]=!s.swaps[b.dataset.id];persist(s);state.noScrollReset=true;render();toast(s.swaps[b.dataset.id]?"Swapped for today":"Back to the main exercise");break}
     case "tick": {
       audioInit();
-      const s=sess(state.date),id=b.dataset.id,k=+b.dataset.k,ex=(s.ex[id]=s.ex[id]||{sets:[]}),e0=exFor(s.type,id);ex.variant=e0?view(e0,s).variant:"main";
+      const s=sess(state.sid),id=b.dataset.id,k=+b.dataset.k,ex=(s.ex[id]=s.ex[id]||{sets:[]}),e0=exFor(s.type,id);ex.variant=e0?view(e0,s).variant:"main";
       const cell=ex.sets[k]=ex.sets[k]||{};
       if(!cell.ok){document.querySelectorAll(`.sets input[data-id="${id}"][data-k="${k}"]`).forEach(inp=>{if(inp.value===""&&inp.placeholder){inp.value=inp.placeholder;cell[inp.dataset.f]=+inp.placeholder}})}
       cell.ok=!cell.ok; persist(s);
       if(cell.ok&&s.status!=="done"){
-        const bl=blocks(s.type)[+b.dataset.blk],rows=rowsFor(bl,s,state.date),nx=rows.find(r=>!setVal(s,r.e.id,r.k).ok);
+        const bl=blocks(s.type)[+b.dataset.blk],rows=rowsFor(bl,s,s.date),nx=rows.find(r=>!setVal(s,r.e.id,r.k).ok);
         const curRow=rows.find(r=>r.e.id===id&&r.k===k);
         const goingToPartner=bl.length>1&&nx&&nx.e.id!==id&&curRow&&curRow.tag==="A";
         if(goingToPartner){toast("Now: "+view(nx.e,s).name)}
@@ -934,17 +1009,17 @@ document.addEventListener("click",async e=>{
     }
     case "rest-add": {const rt=state.restTimer;if(!rt)break;const n=+b.dataset.n;rt.end+=n*1000;rt.total=Math.max(5,rt.total+n);rt.lastBeep=null;const newTotal=Math.round(Math.max(15,(store.settings.restOv[rt.key]||rt.total-n)+n));store.settings.restOv=Object.assign({},store.settings.restOv,{[rt.key]:newTotal});stamp(store.settings);dbWrite("settings/main",store.settings);toast("Rest for this exercise is now "+newTotal+" s");tick();break}
     case "rest-skip": state.restTimer=null; paintRest(); break;
-    case "pause": {const s=sess(state.date);if(!s||s.pausedAt)break;s.pausedAt=Date.now();state.paused=true;if(state.restTimer)state.restTimer.leftAtPause=restLeft();persist(s);paintRest();tick();break}
-    case "resume": {const s=sess(state.date);if(s&&s.pausedAt){s.pausedMs=(s.pausedMs||0)+(Date.now()-s.pausedAt);s.pausedAt=null;persist(s)}state.paused=false;if(state.restTimer){state.restTimer.end=Date.now()+state.restTimer.leftAtPause*1000}audioInit();paintRest();tick();break}
+    case "pause": {const s=sess(state.sid);if(!s||s.pausedAt)break;s.pausedAt=Date.now();state.paused=true;if(state.restTimer)state.restTimer.leftAtPause=restLeft();persist(s);paintRest();tick();break}
+    case "resume": {const s=sess(state.sid);if(s&&s.pausedAt){s.pausedMs=(s.pausedMs||0)+(Date.now()-s.pausedAt);s.pausedAt=null;persist(s)}state.paused=false;if(state.restTimer){state.restTimer.end=Date.now()+state.restTimer.leftAtPause*1000}audioInit();paintRest();tick();break}
     case "finish-open": state.finishing=true; state.restTimer=null; state.confirmDiscard=false; render(); break;
     case "finish-back": state.finishing=false; render(); break;
-    case "finish-save": {const s=sess(state.date);if(s.status!=="done"){if(s.pausedAt){s.pausedMs=(s.pausedMs||0)+(Date.now()-s.pausedAt);s.pausedAt=null}s.finishedAt=Date.now();s.dur=Math.round(elapsed(s))}s.status="done";const n=document.getElementById("notes");if(n)s.notes=n.value;await persist(s);state.finishing=false;state.paused=false;wakeOff();toast("Session saved");location.hash="today";break}
-    case "discard": {if(!state.confirmDiscard){state.confirmDiscard=true;render();break}delete store.sessions[state.date];await dbWrite("sessions/"+state.date,null);state.confirmDiscard=false;leaveWorkout();toast("Session deleted");break}
+    case "finish-save": {const s=sess(state.sid);if(s.status!=="done"){if(s.pausedAt){s.pausedMs=(s.pausedMs||0)+(Date.now()-s.pausedAt);s.pausedAt=null}s.finishedAt=Date.now();s.dur=Math.round(elapsed(s))}s.status="done";const n=document.getElementById("notes");if(n)s.notes=n.value;await persist(s);state.finishing=false;state.paused=false;wakeOff();toast("Session saved");location.hash="today";break}
+    case "discard": {if(!state.confirmDiscard){state.confirmDiscard=true;render();break}delete store.sessions[state.sid];await dbWrite("sessions/"+state.sid,null);state.confirmDiscard=false;leaveWorkout();toast("Session deleted");break}
     /* calendar */
     case "cal": {const[y,m]=state.calMonth.split("-").map(Number);state.calMonth=todayStr(new Date(y,m-1+(+b.dataset.n),1)).slice(0,7);render();break}
     case "cal-now": state.calMonth=todayStr().slice(0,7); state.calSel=todayStr(); render(); break;
     case "cal-sel": state.calSel=b.dataset.date; state.keepScroll=true; render(); break;
-    case "open-day": {state.date=b.dataset.date;const s=sess(state.date);if(s&&(s.status==="done"||s.status==="in_progress")){state.block=0;location.hash="workout"}else location.hash="today";break}
+    case "open-day": {state.date=b.dataset.date;state.sid=state.date;const s=sess(state.date);if(s&&(s.status==="done"||s.status==="in_progress")){state.block=0;location.hash="workout"}else location.hash="today";break}
     /* settings */
     case "save-settings": {const s=store.settings;s.startDate=document.getElementById("st-start").value||s.startDate;s.days=[...document.querySelectorAll("#st-days button.on")].map(x=>+x.dataset.d);["handles","rest","beep","awake"].forEach(k=>{const el=document.getElementById("st-"+k);if(el)s[k==="rest"?"restOn":k]=el.checked});stamp(s);await dbWrite("settings/main",s);toast("Settings saved");state.keepScroll=true;render();break}
     case "reset-rest": store.settings.restOv={}; stamp(store.settings); await dbWrite("settings/main",store.settings); toast("Rest times reset"); state.keepScroll=true; render(); break;
@@ -957,7 +1032,7 @@ document.addEventListener("click",async e=>{
 function route(){
   const h=(location.hash||"#today").slice(1);
   state.route=["today","calendar","progress","plan","workout"].includes(h)?h:"today";
-  if(state.route==="workout"){const s=sess(state.date);if(!s){state.route="today"}else{state.paused=!!s.pausedAt;wakeOn()}}
+  if(state.route==="workout"){const s=sess(state.sid);if(!s){state.route="today"}else{state.paused=!!s.pausedAt;wakeOn()}}
   else{state.restTimer=null;state.finishing=false;if(!document.querySelector(".scrim"))layer.innerHTML=""}
   if(state.route==="calendar"&&!state.calSel)state.calSel=todayStr();
   render();
@@ -965,6 +1040,6 @@ function route(){
 window.addEventListener("hashchange",route);
 loadLocal();
 // resume an in-progress workout from today on load
-(function(){const s=sess(todayStr());if(s&&s.status==="in_progress"&&(location.hash==="#workout"))state.date=todayStr()})();
+(function(){const t=todayStr();const k=Object.keys(store.sessions).find(x=>store.sessions[x].date===t&&store.sessions[x].status==="in_progress");if(k){state.sid=k;state.date=t}})();
 route(); initDb();
 </script>

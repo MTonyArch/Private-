@@ -476,7 +476,8 @@ function dbWrite(path,obj){
   const next=prev.then(()=>obj?db.doc(path).set(JSON.parse(JSON.stringify(obj))):db.doc(path).delete()).catch(e=>{dbNote="Cloud save failed ("+((e&&e.code)||"unknown")+"). Kept on this phone.";paintNote()});
   writeChain[path]=next; return next;
 }
-function mergeDoc(coll,id,data){const local=store[coll][id];if(!local||(data.updatedAt||0)>(local.updatedAt||0)){store[coll][id]=data;return true}return false}
+function thaw(o){return JSON.parse(JSON.stringify(o))}
+function mergeDoc(coll,id,data){const local=store[coll][id];if(!local||(data.updatedAt||0)>(local.updatedAt||0)||Object.isFrozen(local)){store[coll][id]=thaw(data);return true}return false}
 function typing(){const a=document.activeElement;return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")}
 let pendingRender=false;
 function softRender(){ if(typing()){pendingRender=true;return} render(); }
@@ -487,7 +488,7 @@ async function initDb(){
   if(!db){dbNote="Offline: saving on this phone only. Export from Plan → Settings to send me the file.";paintNote();return}
   let t=setTimeout(()=>{dbNote="Cloud not reachable yet. Showing what is saved on this phone.";paintNote()},10000);
   const done=()=>{if(t){clearTimeout(t);t=null;dbNote="";paintNote()}};
-  db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();if((d.updatedAt||0)>(store.settings.updatedAt||0)){store.settings=Object.assign({},DEFAULT_SETTINGS,d);saveLocal();softRender()}}if(!s.metadata.fromCache)done()},e=>{dbNote="Cloud error: "+e.code;paintNote()});
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists){const d=s.data();if((d.updatedAt||0)>(store.settings.updatedAt||0)){store.settings=Object.assign({},DEFAULT_SETTINGS,thaw(d));saveLocal();softRender()}}if(!s.metadata.fromCache)done()},e=>{dbNote="Cloud error: "+e.code;paintNote()});
   ["sessions","checkins","weights","coach"].forEach(c=>{
     db.collection(c).onSnapshot(snap=>{let ch=false;snap.docChanges().forEach(x=>{if(x.type==="removed"){if(store[c][x.doc.id]){delete store[c][x.doc.id];ch=true}}else if(mergeDoc(c,x.doc.id,x.doc.data()))ch=true});if(!snap.metadata.fromCache)done();if(ch){saveLocal();softRender()}},e=>{dbNote="Cloud error: "+e.code;paintNote()});
   });

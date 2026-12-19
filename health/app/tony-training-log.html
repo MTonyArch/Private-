@@ -421,7 +421,16 @@ const PLAN = {
     base:"Your Cairo routine stays as the base: training shake, 3 eggs + balady + turkey, 2 pm shake, 300 g chicken or meat + balady at 7 pm. That is about 2,000 kcal and almost no carbs, which is a cut. The build needs carbs added, not more protein.",
     adds:["Pre-workout: 2 dates + 1 banana with the shake (+170 kcal).","Breakfast: a second balady (+260 kcal).","2 pm: replace the shake with 150 g chicken or tuna + 200 g cooked rice or 1 balady + salad (+350 kcal vs the shake).","Dinner: add 250 g cooked rice or potato; keep meat at 250–300 g (+320 kcal).","Before bed: 150 g gebna qarish or 200 g yogurt (+120 kcal).","Dark chocolate is fine: 20–30 g, count it (~150 kcal)."],
     checks:["Weigh in 3–4 mornings a week after the bathroom, before food.","Weekly average up 0.2–0.35 kg → on target.","Up less than 0.15 kg for two weeks → add 150 kcal of carbs.","Up more than 0.5 kg for two weeks → remove 150 kcal of carbs.","Waist up more than 1 cm in a month → pull back 150 kcal."],
-    supps:["Creatine 2.5 g separately on Isobolic days (it already has 2.5 g); 5 g on other days.","Whey: training shake, plus one more only if the real meal is impossible.","Magnesium glycinate at night.","Vitamin D 10,000 IU weekly and omega-3: restart if stopped."]
+    supps:[
+      {t:"On waking",w:"~75 min before training",items:[["Shake: whey + cream of rice + creatine","Creatine 5 g. On Isobolic days use 2.5 g (it already has 2.5 g). Finish the old tub, then MuscleTech."]],day:"train"},
+      {t:"45 min before",w:"training days",items:[["Amino Fuel, 1 serving (45 ml)","Collagen + vitamin C for tendons (shoulder, knee). Not a protein serving. Max 1 a day."]],day:"train"},
+      {t:"20–30 min before",w:"training days",items:[["No Joke pre-workout, 1 scoop in water","No coffee that day. Skip it on some days so it keeps working. Never mix two pre-workouts."]],day:"train"},
+      {t:"After breakfast",w:"daily, optional",items:[["Korean red ginseng, 1 tablet","Morning only. Stop it first if sleep gets worse."]],day:"both"},
+      {t:"With any meal",w:"rest days",items:[["Creatine 5 g","Every day counts more than the timing."]],day:"rest"},
+      {t:"30 min before bed",w:"daily",items:[["ZMA, 1 tablet","Replaces the magnesium glycinate bottle. Dairy (qarish, yogurt) at least 1 h earlier."]],day:"both"},
+      {t:"Once a week",w:"with a meal",items:[["Vitamin D 10,000 IU","With food that has some fat. Recheck vitamin D at the next blood test."]],day:"both"}
+    ],
+    suppNotes:["Stopped: magnesium glycinate (ZMA replaces it); DY pre-workout (returning it, too much caffeine at 1 scoop's citrulline).","If the niacin flush (red, warm, itchy skin) bothers you, move Amino Fuel to right after training.","Stop the pre-workout and tell your coach if you get a racing heart, chest discomfort, dizziness or a headache."],
   },
   shopping:[
     {what:"Two spinlock dumbbell handles, 35–40 cm, 25 mm bore",why:"Turns your 60 kg of plates into 2 × 25 kg dumbbells. Measure a plate hole first: ~26 mm → 25 mm handles; ~31 mm → 30 mm.",where:"noon.com pair (states 2.5 cm) ~EGP 800 · Jumia Pro Hanson 40 cm ~EGP 450 each · My Fitness Bag pair EGP 599 · Athlete Home steel from EGP 450"},
@@ -552,6 +561,10 @@ function addSheet(ds){
   <button class="option" data-act="add-mob"><span class="ic">${I.body}</span><span class="grow"><b>Mobility & Core</b><br><span class="small muted">15 min · hips, upper back, shoulders, core. Good on a rest day.</span></span></button>
   <p class="tiny muted">Your 4 main sessions keep their order whatever you add. Extras never push them back.</p>`);
 }
+function suppRows(mode){
+  const list=PLAN.nutrition.supps.filter(x=>mode==="all"||x.day==="both"||x.day===mode);
+  return list.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px"><div style="flex:0 0 112px"><b class="small">${esc(x.t)}</b><div class="tiny muted">${esc(x.w)}</div></div><div class="grow">${x.items.map(i=>`<div class="small"><b>${esc(i[0])}</b></div><div class="tiny muted">${esc(i[1])}</div>`).join("")}</div></div>`).join('<div class="divider"></div>');
+}
 function extrasCard(ds){
   const xs=extrasFor(ds); if(!xs.length)return "";
   return `<div class="card"><div class="eyebrow">Also on this day</div>${xs.map(x=>{
@@ -665,6 +678,7 @@ function renderHome(){
   // day nav
   h+=`<div class="row between"><button class="btn sm soft" data-act="day" data-n="-1" aria-label="Previous day">${I.left}</button><span class="small muted grow" style="text-align:center">${isToday?fmt(ds,{weekday:"long",day:"numeric",month:"long"}):`<button class="btn sm ghost" data-act="goto-today">Back to today</button>`}</span><button class="btn sm soft" data-act="day" data-n="1" aria-label="Next day">${I.right}</button></div>`;
   h+=sessionCard(ds)+extrasCard(ds);
+  {const s0=sess(ds),train=!!effType(ds)&&!(s0&&isVacDay(s0)&&s0.status!=="done");h+=`<details class="card"><summary>Supplements today · ${train?"training day":"rest day"}</summary><div class="stack" style="margin-top:8px">${suppRows(train?"train":"rest")}</div></details>`;}
   h+=weightCard(ds);
   return `<div class="view">${h}</div>`;
 }
@@ -881,7 +895,8 @@ function renderPlan(){
   h+=`<details class="card"><summary>Vacation mode</summary><ul class="clean small" style="margin-top:8px">${PLAN.vacationRules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   h+=`<details class="card"><summary>Training rules</summary><ul class="clean small" style="margin-top:8px">${PLAN.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   const n=PLAN.nutrition;
-  h+=`<details class="card"><summary>Nutrition · build phase</summary><div class="stack small" style="margin-top:8px"><p>${esc(n.base)}</p><b>Add on training days</b><ul class="clean">${n.adds.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><b>Adjust by the scale</b><ul class="clean">${n.checks.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><b>Supplements</b><ul class="clean">${n.supps.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
+  h+=`<details class="card"><summary>Nutrition · build phase</summary><div class="stack small" style="margin-top:8px"><p>${esc(n.base)}</p><b>Add on training days</b><ul class="clean">${n.adds.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><b>Adjust by the scale</b><ul class="clean">${n.checks.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
+  h+=`<details class="card" open><summary>Supplements · daily timing</summary><div class="stack" style="margin-top:8px">${suppRows("all")}<ul class="clean tiny muted">${n.suppNotes.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
   h+=`<details class="card"><summary>Shopping list</summary><div class="stack" style="margin-top:8px">${PLAN.shopping.map(x=>`<div><b class="small">${esc(x.what)}</b><div class="small muted">${esc(x.why)}</div><div class="tiny">${esc(x.where)}</div></div>`).join('<div class="divider"></div>')}</div></details>`;
   h+=`<details class="card"><summary>Medical, still open</summary><ul class="clean small" style="margin-top:8px">${PLAN.medical.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   h+=`<details class="card"><summary>Evidence</summary><ul class="clean tiny muted" style="margin-top:8px">${PLAN.sources.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;

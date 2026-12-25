@@ -418,20 +418,30 @@ const PLAN = {
     "Steps: 8,000–10,000 a day on top of training. A 10 min walk after lunch and dinner counts."
   ],
   nutrition:{
-    base:"Your Cairo routine stays as the base: training shake, 3 eggs + balady + turkey, 2 pm shake, 300 g chicken or meat + balady at 7 pm. That is about 2,000 kcal and almost no carbs, which is a cut. The build needs carbs added, not more protein.",
-    adds:["Pre-workout: 2 dates + 1 banana with the shake (+170 kcal).","Breakfast: a second balady (+260 kcal).","2 pm: replace the shake with 150 g chicken or tuna + 200 g cooked rice or 1 balady + salad (+350 kcal vs the shake).","Dinner: add 250 g cooked rice or potato; keep meat at 250–300 g (+320 kcal).","Before bed: 150 g gebna qarish or 200 g yogurt (+120 kcal).","Dark chocolate is fine: 20–30 g, count it (~150 kcal)."],
-    checks:["Weigh in 3–4 mornings a week after the bathroom, before food.","Weekly average up 0.2–0.35 kg → on target.","Up less than 0.15 kg for two weeks → add 150 kcal of carbs.","Up more than 0.5 kg for two weeks → remove 150 kcal of carbs.","Waist up more than 1 cm in a month → pull back 150 kcal."],
-    supps:[
-      {t:"On waking",w:"~75 min before training",items:[["Shake: whey + creatine + half the cream of rice","Creatine 5 g. On Isobolic days use 2.5 g (it already has 2.5 g). Finish the old tub, then MuscleTech."],["Korean red ginseng, 1 tablet (optional)","With the shake, not on an empty stomach. It works over weeks, not in one session. Jittery with the pre-workout? Take it after training."]],day:"train"},
-      {t:"45 min before",w:"training days",items:[["Amino Fuel, 1 serving (45 ml)","Collagen + vitamin C for tendons (shoulder, knee). Not a protein serving. Max 1 a day."]],day:"train"},
-      {t:"20–30 min before",w:"training days",items:[["No Joke pre-workout, 1 scoop in water","No coffee that day. Skip it on some days so it keeps working. Never mix two pre-workouts."]],day:"train"},
-      {t:"During training",w:"from about minute 20",items:[["Other half of the cream of rice in water","Sip it. Worth it because your sessions run 75–100 min; under 60 min it adds little."]],day:"train"},
-      {t:"Morning, with food",w:"rest days, optional",items:[["Korean red ginseng, 1 tablet","Morning only. Stop it first if sleep gets worse."]],day:"rest"},
-      {t:"With any meal",w:"rest days",items:[["Creatine 5 g","Every day counts more than the timing."]],day:"rest"},
-      {t:"30 min before bed",w:"daily",items:[["ZMA, 1 tablet","Replaces the magnesium glycinate bottle. Dairy (qarish, yogurt) at least 1 h earlier."]],day:"both"},
-      {t:"Once a week",w:"with a meal",items:[["Vitamin D 10,000 IU","With food that has some fat. Recheck vitamin D at the next blood test."]],day:"both"}
+    base:"Your own routine is marked “Yours”; the “Add” lines are the build-phase extras (carbs, not more protein). Your routine alone is about 1,700 kcal, far under the build target, so the adds are what make you grow. The scale decides: weigh in 3–4 mornings a week.",
+    /* daily timeline: kind food|supp; day train|rest|both; m = [kcal, protein, carbs, fat]; col = collagen protein (not counted for muscle) */
+    daily:[
+      {at:"05:00",t:"On waking",day:"train",kind:"food",title:"Shake: 1 scoop whey + half your cream of rice + creatine 5 g",detail:"Creatine 2.5 g instead if the whey is Isobolic (it already has 2.5 g). Finish the old creatine tub, then MuscleTech. Macros assume 50 g cream of rice a day; tell your coach if you use more or less.",m:[212,26,24,2]},
+      {at:"05:00",t:"With the shake",day:"train",kind:"supp",title:"Korean red ginseng, 1 tablet (optional)",detail:"Works over weeks, not in one session. Jittery with the pre-workout? Take it after training."},
+      {at:"05:30",t:"45 min before",day:"train",kind:"supp",title:"Amino Fuel, 1 serving (45 ml)",detail:"Collagen + vitamin C for the shoulder and knee tendons. Not a protein serving. Max 1 a day."},
+      {at:"05:45",t:"20–30 min before",day:"train",kind:"supp",title:"DY pre-workout, 1 scoop in 300 ml water",detail:"About 185 mg caffeine. Never 2 scoops (370 mg), never with a second pre-workout, and no coffee that day. Skip it after a night under 5 h."},
+      {at:"06:30",t:"During training",day:"train",kind:"food",title:"Other half of the cream of rice in 500 ml water",detail:"Sip from about minute 20. Worth it while sessions run past 75 min.",m:[92,2,21,0]},
+      {at:"08:30",t:"Breakfast",day:"both",kind:"food",title:"3 eggs + 1 balady + 1 turkey slice",detail:"Your routine.",m:[507,33,58,17]},
+      {at:"08:30",t:"Breakfast",day:"both",kind:"food",add:true,title:"+ 1 more balady (or 1 banana)",detail:"The build needs carbs; bread is the easiest add.",m:[260,8,56,1]},
+      {at:"14:00",t:"2 pm",day:"both",kind:"food",title:"Shake: 1 scoop whey in water",detail:"Your routine.",m:[120,24,3,2]},
+      {at:"14:00",t:"2 pm",day:"both",kind:"food",add:true,title:"+ 1 balady or 200 g cooked rice, + 1 banana",detail:"Turns the shake into a real meal. A tuna can or 150 g chicken with it is even better.",m:[365,9,83,1]},
+      {at:"19:00",t:"Dinner",day:"both",kind:"food",title:"300 g chicken or lean meat (raw weight) + 1 balady + salad",detail:"Your routine.",m:[620,77,56,9]},
+      {at:"19:00",t:"Dinner",day:"both",kind:"food",add:true,title:"+ 250 g cooked rice or potato",detail:"The biggest single add. Meat can drop to 250 g if you're full.",m:[325,6,70,1]},
+      {at:"21:30",t:"Evening",day:"both",kind:"food",title:"20 g dark chocolate (sometimes)",detail:"Your routine.",m:[120,2,9,9]},
+      {at:"21:30",t:"Evening",day:"both",kind:"food",add:true,title:"+ 150 g gebna qarish or 200 g yogurt",detail:"Slow protein overnight. At least 1 h before the ZMA.",m:[140,17,6,6]},
+      {at:"22:30",t:"30 min before bed",day:"both",kind:"supp",title:"ZMA, 1 tablet",detail:"Replaces the magnesium glycinate bottle. Dairy at least 1 h earlier."},
+      {at:"09:00",t:"Rest days",day:"rest",kind:"food",title:"Shake: 1 scoop whey + all your cream of rice + creatine 5 g",detail:"Same shake as training days, all in one go. No Amino Fuel, no pre-workout.",m:[304,28,45,2]},
+      {at:"09:00",t:"Rest days",day:"rest",kind:"supp",title:"Korean red ginseng, 1 tablet (optional)",detail:"Morning only. Stop it first if sleep gets worse."},
+      {at:"All day",t:"Drinks",day:"both",kind:"drink",title:"Water 3–3.5 L, plus 0.5 L per training hour",detail:"Pale-yellow urine = enough. Coffee: none on pre-workout days; rest days up to 2 cups, before 2 pm."},
+      {at:"Weekly",t:"Once a week",day:"both",kind:"supp",title:"Vitamin D 10,000 IU",detail:"With a meal that has some fat. Recheck it at your next blood test."}
     ],
-    suppNotes:["Stopped: magnesium glycinate (ZMA replaces it); DY pre-workout (returning it, too much caffeine at 1 scoop's citrulline).","If the niacin flush (red, warm, itchy skin) bothers you, move Amino Fuel to right after training.","Stop the pre-workout and tell your coach if you get a racing heart, chest discomfort, dizziness or a headache."],
+    checks:["Weigh in 3–4 mornings a week after the bathroom, before food.","Weekly average up 0.2–0.35 kg → on target.","Up less than 0.15 kg for two weeks → add 150 kcal of carbs.","Up more than 0.5 kg for two weeks → remove 150 kcal of carbs.","Waist up more than 1 cm in a month → pull back 150 kcal."],
+    suppNotes:["Stopped: the magnesium glycinate bottle (ZMA replaces it).","Pre-workout: No Joke is finished; DY at 1 scoop is the one now. Its beta-alanine (2.75 g a scoop) suits your 12–20-rep sets.","Amino Fuel and DY both contain niacin: a red, warm, itchy flush for 15–30 min is harmless. If it bothers you, take Amino Fuel after training.","If the niacin flush (red, warm, itchy skin) bothers you, move Amino Fuel to right after training.","Stop the pre-workout and tell your coach if you get a racing heart, chest discomfort, dizziness or a headache."],
   },
   shopping:[
     {what:"Two spinlock dumbbell handles, 35–40 cm, 25 mm bore",why:"Turns your 60 kg of plates into 2 × 25 kg dumbbells. Measure a plate hole first: ~26 mm → 25 mm handles; ~31 mm → 30 mm.",where:"noon.com pair (states 2.5 cm) ~EGP 800 · Jumia Pro Hanson 40 cm ~EGP 450 each · My Fitness Bag pair EGP 599 · Athlete Home steel from EGP 450"},
@@ -505,20 +515,52 @@ async function initDb(){
 }
 
 /* ===================== SCHEDULE ===================== */
-function isTrainDay(ds){const s=store.settings;return ds>=s.startDate&&(s.days||[]).includes(parseDate(ds).getDay())}
 function weekdayType(ds){const days=(store.settings.days||[]).slice().sort((a,b)=>a-b);const i=days.indexOf(parseDate(ds).getDay());return i<0?null:PLAN.order[i%4]}
 function hasSets(x){return Object.values(x.ex||{}).some(e=>(e.sets||[]).some(t=>t&&t.ok))}
 function countsDone(x){return x.status==="done"||(x.status==="in_progress"&&x.date<todayStr()&&hasSets(x))}
 function lastDoneType(before){let b=null;Object.values(store.sessions).forEach(x=>{if(countsDone(x)&&!x.vac&&PLAN.order.includes(x.type)&&x.date<before&&(!b||x.date>b.date))b=x});return b?b.type:null}
 function openPast(){const t=todayStr();return Object.keys(store.sessions).filter(k=>{const x=store.sessions[k];return x.status==="in_progress"&&x.date<t}).sort()}
-/* Coach rotation: upcoming training days get the session after the last one completed (UA→LA→UB→LB), whatever the weekday. Past days keep the weekday label for history. */
-function plannedType(ds){
-  if(!isTrainDay(ds))return null;
-  const today=todayStr(); if(ds<today)return weekdayType(ds);
-  const base=lastDoneType(addDays(today,1)); let k=0;
-  for(let d=today;d<ds;d=addDays(d,1)){if(isTrainDay(d)&&!(store.sessions[d]&&store.sessions[d].status==="done"))k++}
-  return PLAN.order[(PLAN.order.indexOf(base)+1+k)%4];
+/* Smart planner. Upcoming days get the next session in the rotation (UA→LA→UB→LB). Each week aims for the
+   number of preferred days; preferred days are used first, other days only as catch-up when the week would fall
+   short. A missed or moved day never skips a session: it moves forward. Two sessions of the same half (upper or
+   lower) are never planned on back-to-back days. Past days keep the weekday label for history. */
+function halfOf(t){return t==="UA"||t==="UB"?"U":t==="LA"||t==="LB"?"L":null}
+function mainOn(d){const x=store.sessions[d];return x&&PLAN.order.includes(x.type)&&(x.status==="done"||x.status==="in_progress")?x:null}
+function blockedOn(d){const x=store.sessions[d];return !!x&&!mainOn(d)&&(isVacDay(x)||x.status==="moved"||x.status==="skipped")}
+function doneInWeek(wk){let n=0;for(let i=0;i<7;i++){const x=mainOn(addDays(wk,i));if(x&&countsDone(x))n++}return n}
+let _plan=null,_planKey="";
+function plan(){
+  const today=todayStr(),st=store.settings,pref=st.days||[],target=pref.length||4;
+  const key=today+"|"+pref.join(",")+"|"+st.startDate+"|"+Object.keys(store.sessions).map(k=>k+":"+(store.sessions[k].status||"")+":"+(store.sessions[k].type||"")).join(",");
+  if(key===_planKey)return _plan;
+  let base=null,bd="";Object.values(store.sessions).forEach(x=>{if(PLAN.order.includes(x.type)&&x.date<=today&&(countsDone(x)||(x.date===today&&x.status==="in_progress"))&&x.date>=bd&&!x.vac){base=x.type;bd=x.date}});
+  let next=PLAN.order[(PLAN.order.indexOf(base)+1)%4];
+  const out={},catchUp={},count={};
+  let prev=mainOn(addDays(today,-1));prev=prev&&countsDone(prev)?prev.type:null;
+  let run=0;for(let b=1;b<=3;b++){const x=mainOn(addDays(today,-b));if(x&&countsDone(x))run++;else break}
+  for(let i=0;i<21;i++){
+    const d=addDays(today,i),wk=weekKey(d);
+    if(count[wk]==null)count[wk]=0;
+    const m=mainOn(d);
+    if(m){out[d]=m.type;count[wk]++;prev=m.type;run++;continue}
+    if(d<st.startDate||blockedOn(d)){prev=null;run=0;continue}
+    const need=target-doneBefore(wk,today)-count[wk];
+    if(need<=0||run>=3){prev=null;run=0;continue}
+    const dow=parseDate(d).getDay(),isPref=pref.includes(dow);
+    let freePref=0;for(let e=d;e<=addDays(wk,6);e=addDays(e,1)){if(pref.includes(parseDate(e).getDay())&&!blockedOn(e)&&!mainOn(e))freePref++}
+    if((isPref||freePref<need)&&halfOf(next)!==halfOf(prev)){out[d]=next;if(!isPref)catchUp[d]=true;count[wk]++;prev=next;run++;next=PLAN.order[(PLAN.order.indexOf(next)+1)%4]}
+    else{prev=null;run=0}
+  }
+  _plan={out,catchUp,next};_planKey=key;return _plan;
 }
+function doneBefore(wk,today){let n=0;for(let i=0;i<7;i++){const d=addDays(wk,i);if(d>=today)break;const x=mainOn(d);if(x&&countsDone(x))n++}return n}
+function plannedType(ds){
+  const today=todayStr();
+  if(ds<today){const st=store.settings;if(ds<st.startDate||!(st.days||[]).includes(parseDate(ds).getDay()))return null;return weekdayType(ds)}
+  return plan().out[ds]||null;
+}
+function isCatchUp(ds){return !!plan().catchUp[ds]}
+function nextPlanned(after){for(let i=1;i<=14;i++){const d=addDays(after,i),t=plan().out[d];if(t)return{d,t}}return null}
 function sess(ds){return store.sessions[ds]||null}
 function isVacDay(s){return s&&(s.status==="vacation"||s.status==="travel"||(s.vac&&s.vac.kind))}
 function effType(ds){const s=sess(ds);return(s&&s.type)||plannedType(ds)}
@@ -531,9 +573,12 @@ function dayStatus(ds){
     if(s.status==="done")return s.vac?"vtrain":"done";
     if(isVacDay(s))return "vac";
     if(s.status==="skipped")return "miss";
+    if(s.status==="moved")return "rest";
     if(s.status==="in_progress")return ds<today?"part":"active";
   }
-  const p=plannedType(ds); if(p)return ds<today?"miss":"plan"; return "rest";
+  const p=plannedType(ds); if(!p)return "rest";
+  if(ds>=today)return "plan";
+  const st=store.settings;return doneInWeek(weekKey(ds))<((st.days||[]).length||4)?"miss":"rest";
 }
 function weekStats(wk){
   let done=0,vac=false;
@@ -562,9 +607,36 @@ function addSheet(ds){
   <button class="option" data-act="add-mob"><span class="ic">${I.body}</span><span class="grow"><b>Mobility & Core</b><br><span class="small muted">15 min · hips, upper back, shoulders, core. Good on a rest day.</span></span></button>
   <p class="tiny muted">Your 4 main sessions keep their order whatever you add. Extras never push them back.</p>`);
 }
-function suppRows(mode){
-  const list=PLAN.nutrition.supps.filter(x=>mode==="all"||x.day==="both"||x.day===mode);
-  return list.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px"><div style="flex:0 0 112px"><b class="small">${esc(x.t)}</b><div class="tiny muted">${esc(x.w)}</div></div><div class="grow">${x.items.map(i=>`<div class="small"><b>${esc(i[0])}</b></div><div class="tiny muted">${esc(i[1])}</div>`).join("")}</div></div>`).join('<div class="divider"></div>');
+function dailyRows(mode,totals){
+  const list=PLAN.nutrition.daily.filter(x=>mode==="all"||x.day==="both"||x.day===mode);
+  const sum=f=>list.filter(f).reduce((a,x)=>{if(x.m)x.m.forEach((v,i)=>a[i]+=v);return a},[0,0,0,0]);
+  const yours=sum(x=>!x.add),all=sum(()=>true),ph=phaseFor(todayStr()),tgt=mode==="rest"?ph.kcalRest:ph.kcal;
+  const pill=x=>x.add?'<span class="pill accent tiny">Add</span>':x.kind==="food"?'<span class="pill done tiny">Yours</span>':x.kind==="drink"?'<span class="pill neutral tiny">Drink</span>':'<span class="pill neutral tiny">Supp</span>';
+  const rows=list.map(x=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px"><div style="flex:0 0 96px"><b class="small">${esc(x.t)}</b><div class="tiny muted num">${esc(x.at)}</div></div><div class="grow"><div class="small">${pill(x)} <b>${esc(x.title)}</b></div><div class="tiny muted">${esc(x.detail)}</div>${x.m?`<div class="tiny num" style="margin-top:2px">${x.m[0]} kcal · ${x.m[1]} g protein · ${x.m[2]} g carbs</div>`:""}</div></div>`).join('<div class="divider"></div>');
+  const tot=totals?`<div class="banner info"><b>Your routine ≈ ${Math.round(yours[0])} kcal · ${Math.round(yours[1])} g protein</b><br><b>With the adds ≈ ${Math.round(all[0])} kcal · ${Math.round(all[1])} g protein · ${Math.round(all[2])} g carbs</b><br>Target ${tgt} kcal, ${ph.protein} g protein (${esc(ph.name)}). Estimates; the scale has the final word.</div>`:"";
+  return tot+rows;
+}
+function weekPlanCard(ds){
+  const today=todayStr(),wk=weekKey(today),dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];let items="";
+  for(let i=0;i<7;i++){const d=addDays(today,i),t=effType(d),st=dayStatus(d);if(!t||!PLAN.order.includes(t))continue;
+    items+=`<div class="it"><span class="grow"><b class="small">${dn[parseDate(d).getDay()]} ${parseDate(d).getDate()}</b> <span class="small">${esc(PLAN.sessions[t].name)}</span>${isCatchUp(d)?' <span class="pill part tiny">catch-up</span>':""}</span><span class="tiny muted">${st==="done"?"done":st==="active"?"in progress":d===today?"today":""}</span></div>`}
+  return items?`<details class="card"><summary>Next 7 days · coach's plan</summary><div class="exlist" style="margin-top:8px">${items}</div><p class="tiny muted">Missed a day? The session moves forward; nothing is skipped. Catch-up days appear only when the week would fall short, and never two upper or two lower days back to back.</p></details>`:"";
+}
+function readySheet(ds,type){
+  state.ready=state.ready&&state.ready.ds===ds?state.ready:{ds,type,sleep:null,energy:null,sore:null,pain:null};
+  const r=state.ready,sg=(f,vals)=>`<div class="seg" data-seg="r-${f}">${vals.map(v=>`<button type="button" class="${r[f]===v[0]?"on":""}" data-v="${v[0]}" style="font-family:var(--font-body)">${v[1]}</button>`).join("")}</div>`;
+  sheet(`<div><div class="eyebrow">${esc(PLAN.sessions[type].name)}</div><h2>Quick check before you start</h2></div>
+  <div class="f"><span class="tiny muted" style="font-weight:600">Sleep last night</span>${sg("sleep",[[4,"≤5 h"],[6,"6 h"],[7,"7 h"],[8,"8 h+"]])}</div>
+  <div class="f"><span class="tiny muted" style="font-weight:600">Energy now</span>${sg("energy",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]])}</div>
+  <div class="f"><span class="tiny muted" style="font-weight:600">Muscle soreness</span>${sg("sore",[[0,"None"],[1,"Mild"],[2,"Heavy"]])}</div>
+  <div class="f"><span class="tiny muted" style="font-weight:600">Shoulder or knee pain right now</span>${sg("pain",[[0,"0–2"],[3,"3–4"],[5,"5+"]])}</div>
+  <div id="readyRec">${readyRec()}</div>`);
+}
+function readyVerdict(){const r=state.ready||{};if(r.pain>=5)return"mob";if((r.sleep!=null&&r.sleep<=4)||(r.energy!=null&&r.energy<=2)||r.sore===2)return"light";return"full"}
+function readyRec(){
+  const v=readyVerdict(),r=state.ready||{},txt={full:"Good to go: the full session.",light:"Lighter day: one set less on every exercise, stop 2 reps short. You keep the habit and recover.",mob:"Pain 5/10 or more: do Mobility & Core today. If it doesn't settle in 2–3 days, see the physiotherapist."}[v];
+  const btn=(k,label)=>`<button class="btn ${v===k?"primary":"soft"} grow" data-act="ready-go" data-k="${k}">${label}</button>`;
+  return `<div class="banner ${v==="full"?"info":"warn"}">${esc(txt)}${r.pain===3?" Shoulder or knee 3–4/10: use the swaps on anything that pinches.":""}</div><div class="row" style="margin-top:10px">${btn("full","Full session")}${btn("light","Lighter")}${btn("mob","Mobility")}</div>`;
 }
 function extrasCard(ds){
   const xs=extrasFor(ds); if(!xs.length)return "";
@@ -587,6 +659,7 @@ function view(e,s){ // resolved exercise for display: handles/no-handles and pin
   return v;
 }
 function setCount(e,ds){return weekIdx(ds)<2?e.sets[0]:e.sets[1]}
+function setCountS(e,s,ds){return Math.max(1,setCount(e,ds)+((s&&s.adjust)||0))}
 function blocks(type){
   const list=PLAN.exercises[type]||[],out=[];
   for(let i=0;i<list.length;i++){const e=list[i],n=list[i+1];if(e.pair&&n&&n.id===e.pair){out.push([e,n]);i++}else out.push([e])}
@@ -609,6 +682,17 @@ function hintFor(e,v,ds){
   if(all)return{t:"You hit "+rr[1]+" on every set last time"+(tw?" at "+tw+" kg":"")+". Add load today: machine +2.5–5 kg, dumbbells +2.5 kg, band shorter grip.",up:true,short:"Add load"+(tw?" (last "+tw+" kg)":"")};
   if(below)return{t:"Last time dipped below "+rr[0]+". Keep "+(w?w+" kg":"the same load")+" and aim for "+rr[0]+"+ on every set.",down:true,short:"Hold "+(w?w+" kg":"the load")+", reach "+rr[0]+"+"};
   return{t:"Same load"+(w?" ("+w+" kg)":"")+", beat last time by one rep on at least one set."};
+}
+/* Coach notes apply until the next completed session of that type; after that the automatic targets take over. */
+function coachFor(type,ds){const cn=store.coach&&store.coach[type];if(!cn)return null;const stale=Object.values(store.sessions).some(x=>x.type===type&&countsDone(x)&&x.date>(cn.from||"")&&x.date<ds);return stale?null:cn}
+function coachEx(type,id,ds){const c=coachFor(type,ds);return c&&c.ex&&c.ex[id]||""}
+function targetFor(e,v,ds){
+  const last=lastSets(e.id,ds,v.variant);if(!last)return null;const done=last.filter(x=>x&&x.r);if(!done.length)return null;
+  if(v.unit==="time"){const b=Math.max(...done.map(x=>+x.r||0));return b?`${b+5} s`:null}
+  const rr=repRange(v.reps);if(!rr||/RIR/.test(v.reps))return null;
+  const tw=Math.max(...done.map(x=>+x.w||0)),best=Math.max(...done.filter(x=>(+x.w||0)===tw).map(x=>+x.r||0));
+  if(done.every(x=>+x.r>=rr[1]))return tw>0?`next weight up from ${tw} kg × ${rr[0]}–${rr[1]}`:`harder version × ${rr[0]}–${rr[1]}`;
+  return `${tw?tw+" kg × ":""}${Math.max(rr[0],Math.min(rr[1],best+1))}+ reps`;
 }
 function e1rm(w,r){w=+w;r=+r;return w>0&&r>0?w*(1+r/30):0}
 
@@ -675,12 +759,14 @@ function renderHome(){
   let strip="";for(let i=0;i<7;i++){const d=addDays(wkKey,i),s=dayStatus(d);strip+=`<div class="d ${s} ${d===today?"today":""}"><span>${dn[i]}</span><i></i>${extrasFor(d).length?'<b class="xd"></b>':'<b class="xd off"></b>'}</div>`}
   h+=`<div class="card raised"><div class="hero">${ring(ws.done,ws.target,ws.vac)}<div class="stack"><div class="row between"><h2>${ws.vac?"Vacation week":"This week"}</h2>${st?`<span class="pill accent">${st}-week streak</span>`:""}</div><p class="small muted">${ws.vac?"Target is 2 sessions. One or two hard sessions keep what you built.":ws.done>=ws.target?"Week complete. Recover well.":(ws.target-ws.done)+" session"+(ws.target-ws.done===1?"":"s")+" to go."}</p>${(()=>{const x=weekExtras(wkKey),parts=[];if(x.bonus)parts.push(x.bonus+" bonus");if(x.cmin)parts.push(x.cmin+" min cardio");if(x.km)parts.push(x.km+" km warm-up jog");return parts.length?`<p class="tiny" style="color:var(--accent);font-weight:600">+ ${parts.join(" · ")}</p>`:""})()}</div></div><div class="daystrip">${strip}</div></div>`;
   const flag=painFlag(); if(flag)h+=`<div class="banner miss">${esc(flag)}</div>`;
+  const noW=isToday&&!(store.weights[today]&&store.weights[today].kg); if(noW)h+=weightCard(ds);
   openPast().forEach(k=>{const x=store.sessions[k],S=PLAN.sessions[x.type]||{name:"A session"};h+=`<div class="card" style="border-color:var(--part)"><div class="row between"><b class="small">${esc(S.name)} · ${esc(fmt(x.date,{weekday:"short",day:"numeric",month:"short"}))} was never finished</b></div><p class="small muted">${hasSets(x)?"Your logged sets are safe. Save it so your schedule moves on.":"No sets were logged."}</p><div class="row">${hasSets(x)?`<button class="btn sm primary" data-act="close-old" data-key="${k}">Save as done</button>`:""}<button class="btn sm ghost danger" data-act="extra-del" data-key="${k}">Delete</button></div></div>`});
   // day nav
   h+=`<div class="row between"><button class="btn sm soft" data-act="day" data-n="-1" aria-label="Previous day">${I.left}</button><span class="small muted grow" style="text-align:center">${isToday?fmt(ds,{weekday:"long",day:"numeric",month:"long"}):`<button class="btn sm ghost" data-act="goto-today">Back to today</button>`}</span><button class="btn sm soft" data-act="day" data-n="1" aria-label="Next day">${I.right}</button></div>`;
   h+=sessionCard(ds)+extrasCard(ds);
-  {const s0=sess(ds),train=!!effType(ds)&&!(s0&&isVacDay(s0)&&s0.status!=="done");h+=`<details class="card"><summary>Supplements today · ${train?"training day":"rest day"}</summary><div class="stack" style="margin-top:8px">${suppRows(train?"train":"rest")}</div></details>`;}
-  h+=weightCard(ds);
+  h+=weekPlanCard(ds);
+  {const s0=sess(ds),train=!!effType(ds)&&!(s0&&isVacDay(s0)&&s0.status!=="done");h+=`<details class="card"><summary>Food & supplements today · ${train?"training day":"rest day"}</summary><div class="stack" style="margin-top:8px">${dailyRows(train?"train":"rest",true)}</div></details>`;}
+  if(!noW)h+=weightCard(ds);
   return `<div class="view">${h}</div>`;
 }
 function sessionCard(ds){
@@ -695,20 +781,21 @@ function sessionCard(ds){
     return `<div class="card raised session-card"><div class="row between"><span class="pill ${s.vac?"vac":"done"}">Completed</span><span class="small muted">${sm.dur?mmss(sm.dur):""}</span></div><span class="title">${esc(PLAN.sessions[s.type]?PLAN.sessions[s.type].name:"Session")}</span><div class="statgrid"><div class="stat"><b>${sm.sets}</b><span>sets</span></div><div class="stat"><b>${Math.round(sm.vol).toLocaleString()}</b><span>kg volume</span></div><div class="stat"><b>${sm.prs.length}</b><span>PRs</span></div></div>${sm.prs.length?`<p class="small">${sm.prs.slice(0,3).map(p=>"New best: "+esc(p)).join("<br>")}</p>`:""}<div class="row"><button class="btn soft grow" data-act="open-workout">View / edit</button><button class="btn soft" data-act="add-open">+ Add</button></div></div>`;
   }
   if(!type){
-    return `<div class="card raised session-card"><div class="row between"><span class="pill neutral">Rest day</span></div><span class="title">Recover</span><p class="small muted">8,000–10,000 steps. Eat the rest-day target (${phaseFor(ds).kcalRest} kcal).</p><label class="f"><span>Train anyway</span><select id="pickType">${PLAN.order.map(t=>`<option value="${t}">${PLAN.sessions[t].name}</option>`).join("")}</select></label><div class="row"><button class="btn soft grow" data-act="train-anyway">Start this session</button><button class="btn primary grow" data-act="add-open">+ Add bonus / cardio</button></div><button class="btn sm ghost" style="align-self:flex-start" data-act="vac-open">Vacation day</button></div>`;
+    const nx=nextPlanned(ds),mv=s&&s.status==="moved";
+    return `<div class="card raised session-card"><div class="row between"><span class="pill neutral">${mv?"Moved · rest day":"Rest day"}</span>${nx?`<span class="tiny muted">Next: ${esc(PLAN.sessions[nx.t].name)}, ${esc(fmt(nx.d,{weekday:"short"}))}</span>`:""}</div><span class="title">Recover</span><p class="small muted">8,000–10,000 steps. Eat the rest-day target (${phaseFor(ds).kcalRest} kcal).</p>${mv?`<button class="btn sm soft" data-act="clear-day">Undo: train today after all</button>`:""}<label class="f"><span>Train anyway</span><select id="pickType">${PLAN.order.map(t=>`<option value="${t}" ${nx&&nx.t===t?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></label><div class="row"><button class="btn soft grow" data-act="train-anyway">Start this session</button><button class="btn primary grow" data-act="add-open">+ Add bonus / cardio</button></div><button class="btn sm ghost" style="align-self:flex-start" data-act="vac-open">Vacation day</button></div>`;
   }
   const S=PLAN.sessions[type],bl=blocks(type);
   const inprog=s&&s.status==="in_progress";
   const list=(PLAN.exercises[type]||[]).map(e=>{const v=view(e,s);return `<div class="it"><span class="grow">${esc(v.name)}</span><span class="num muted">${setCount(e,ds)} × ${esc(v.reps)}</span></div>`}).join("");
-  const cn=store.coach&&store.coach[type];
+  const cn=coachFor(type,ds);
   const tg=(PLAN.exercises[type]||[]).map(e=>{const v=view(e,s),hh=hintFor(e,v,ds);return hh&&hh.short?`<div class="it"><span class="grow">${esc(v.name)}</span><span class="small ${hh.up?"":"muted"}" style="${hh.up?"color:var(--accent);font-weight:600":""}">${esc(hh.short)}</span></div>`:""}).filter(Boolean).slice(0,5).join("");
   const coachBox=(cn&&cn.notes&&cn.notes.length?`<div class="banner info"><b>Coach notes${cn.from?" · after "+esc(fmt(cn.from,{day:"numeric",month:"short"})):""}</b><ul class="clean" style="margin-top:6px">${cn.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:"")+(tg?`<div><div class="eyebrow" style="margin-bottom:4px">From your last ${esc(S.name)}</div><div class="exlist">${tg}</div></div>`:"");
-  return `<div class="card raised session-card"><div class="row between"><span class="pill ${inprog?"part":"accent"}">${inprog?"In progress":S.focus}</span><span class="small muted">~${S.min} min · ${bl.length} blocks</span></div><span class="title">${esc(S.name)}</span>
+  return `<div class="card raised session-card"><div class="row between"><span class="pill ${inprog?"part":"accent"}">${inprog?"In progress":S.focus}${!inprog&&isCatchUp(ds)?" · catch-up day":""}</span><span class="small muted">~${S.min} min · ${bl.length} blocks</span></div><span class="title">${esc(S.name)}</span>
     ${inprog?`<p class="small muted">Started ${esc(new Date(s.startedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}))} · <span class="num" data-clock>0:00</span></p>`:""}
     ${coachBox}
     <button class="btn primary xl" data-act="start">${I.play}${inprog?"Resume workout":"Start workout"}</button>
     <details><summary>See the ${(PLAN.exercises[type]||[]).length} exercises</summary><div class="exlist" style="margin-top:8px">${list}</div></details>
-    <div class="row"><button class="btn sm soft" data-act="add-open">+ Add</button><button class="btn sm ghost" data-act="vac-open">Vacation</button><button class="btn sm ghost" data-act="skip">Skip today</button>${s?`<button class="btn sm ghost" data-act="clear-day">Clear log</button>`:""}<select id="typeSel" class="grow" aria-label="Change session" style="min-height:36px;padding:4px 8px;font-size:.85rem">${PLAN.order.map(t=>`<option value="${t}" ${t===type?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></div></div>`;
+    <div class="row"><button class="btn sm soft" data-act="add-open">+ Add</button><button class="btn sm ghost" data-act="vac-open">Vacation</button>${inprog?"":`<button class="btn sm ghost" data-act="move-day">Not today</button>`}${s?`<button class="btn sm ghost" data-act="clear-day">Clear log</button>`:""}<select id="typeSel" class="grow" aria-label="Change session" style="min-height:36px;padding:4px 8px;font-size:.85rem">${PLAN.order.map(t=>`<option value="${t}" ${t===type?"selected":""}>${PLAN.sessions[t].name}</option>`).join("")}</select></div></div>`;
 }
 function weightCard(ds){
   const w=store.weights[ds]||{},c=store.checkins[weekKey(ds)]||{};
@@ -737,8 +824,8 @@ function summary(s){
 function elapsed(s){if(!s||!s.startedAt)return 0;const end=s.finishedAt||(s.pausedAt||Date.now());return Math.max(0,(end-s.startedAt-(s.pausedMs||0))/1000)}
 function rowsFor(bl,s,ds){
   // interleave superset rows: A1,B1,A2,B2...
-  const rows=[],n=Math.max(...bl.map(e=>setCount(e,ds)));
-  for(let k=0;k<n;k++)bl.forEach((e,j)=>{if(k<setCount(e,ds))rows.push({e,k,tag:bl.length>1?"AB"[j]:""})});
+  const rows=[],n=Math.max(...bl.map(e=>setCountS(e,s,ds)));
+  for(let k=0;k<n;k++)bl.forEach((e,j)=>{if(k<setCountS(e,s,ds))rows.push({e,k,tag:bl.length>1?"AB"[j]:""})});
   return rows;
 }
 function setVal(s,id,k){return((s.ex&&s.ex[id]&&s.ex[id].sets)||[])[k]||{}}
@@ -753,16 +840,17 @@ function renderWorkout(){
   const bi=state.block,cur=bl[bi],editing=s.status==="done";
   const dots=bl.map((b,i)=>`<button class="${i===bi?"cur":blockDone(b,s,ds)?"done":""}" data-act="goblock" data-i="${i}" aria-label="Block ${i+1}"></button>`).join("");
   const rows=rowsFor(cur,s,ds),next=rows.find(r=>!setVal(s,r.e.id,r.k).ok);
-  let h=`<div class="wk"><div class="wk-top"><div class="row between"><button class="icon-btn" data-act="leave" aria-label="Back to Today">${I.close}</button><div style="text-align:center"><div class="tiny muted">${esc(S.name)}</div><div class="wk-clock" data-clock>${editing?mmss(s.dur||0):"0:00"}</div></div>${editing?`<span style="width:42px"></span>`:`<button class="icon-btn" data-act="pause" aria-label="Pause">${I.pause}</button>`}</div><div class="dots">${dots}</div></div><div class="wk-body"><div id="dbnote"></div>`;
+  let h=`<div class="wk"><div class="wk-top"><div class="row between"><button class="icon-btn" data-act="leave" aria-label="Back to Today">${I.close}</button><div style="text-align:center"><div class="tiny muted">${esc(S.name)}</div><div class="wk-clock" data-clock>${editing?mmss(s.dur||0):"0:00"}</div><div class="tiny faint">target ~${S.min+15} min</div></div>${editing?`<span style="width:42px"></span>`:`<button class="icon-btn" data-act="pause" aria-label="Pause">${I.pause}</button>`}</div><div class="dots">${dots}</div></div><div class="wk-body"><div id="dbnote"></div>`;
   if(bi===0&&S.prehab){const lk=lastKnee(ds);h+=`<details class="card" ${s.prehabSeen?"":"open"}><summary>Warm-up · 8–10 min</summary>${lk>=3?`<div class="banner warn" style="margin-top:8px">Knee was ${lk}/10 last time. Walk on an incline or use the rower instead of jogging today.</div>`:""}<ul class="clean small" style="margin-top:8px"><li>~1 km easy jog (6.5–7 km/h) or incline walk</li>${PLAN.prehab[S.prehab].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="tiny muted">Log your warm-up sets in the W row. They don't count toward your numbers.</p></details>`}
   if(cur.length>1)h+=`<div class="row"><span class="pill accent">Superset</span><span class="small muted">A then B, then rest. Repeat.</span></div>`;
   cur.forEach((e,j)=>{
     const v=view(e,s),hint=hintFor(e,v,ds),last=lastSets(e.id,ds,v.variant),exp=state.expanded[e.id];
     const q=encodeURIComponent(v.name.replace(/\(.*?\)/g,"").replace(/,.*$/,"")+" proper form");
-    h+=`<div class="ex-card ${cur.length>1?"paired":""}"><div class="stack" style="gap:4px"><div class="row between"><span class="eyebrow">${cur.length>1?"ABC"[j]+" · ":""}${bi+1} of ${bl.length}</span>${e.pain?`<span class="pill ${e.pain==="shoulder"?"part":"vac"}">watch ${e.pain}</span>`:""}</div><div class="ex-name">${esc(v.name)}</div><div class="ex-meta small muted"><span class="target">${setCount(e,ds)} × ${esc(v.reps)}</span>${e.rir&&e.rir!=="—"?`<span>· RIR ${esc(e.rir)}</span>`:""}<span>· ${esc(e.m)}</span></div></div>
+    h+=`<div class="ex-card ${cur.length>1?"paired":""}"><div class="stack" style="gap:4px"><div class="row between"><span class="eyebrow">${cur.length>1?"ABC"[j]+" · ":""}${bi+1} of ${bl.length}</span>${e.pain?`<span class="pill ${e.pain==="shoulder"?"part":"vac"}">watch ${e.pain}</span>`:""}</div><div class="ex-name">${esc(v.name)}</div><div class="ex-meta small muted"><span class="target">${setCountS(e,s,ds)} × ${esc(v.reps)}</span>${e.rir&&e.rir!=="—"?`<span>· RIR ${esc(e.rir)}</span>`:""}<span>· ${esc(e.m)}</span></div></div>
+      ${(()=>{const tg=!coachEx(type,e.id,ds)&&targetFor(e,v,ds);return tg?`<div class="row" style="gap:8px"><span class="pill accent">Target today</span><b class="num">${esc(tg)}</b></div>`:""})()}
       ${v.note?`<div class="banner info">${esc(v.note)}</div>`:""}
-      ${(store.coach&&store.coach[type]&&store.coach[type].ex&&store.coach[type].ex[e.id])?`<div class="banner info"><b>Coach:</b> ${esc(store.coach[type].ex[e.id])}</div>`:""}
-      ${hint?`<div class="hint">${hint.up?I.up:I.bolt}<span>${esc(hint.t)}</span></div>`:""}
+      ${coachEx(type,e.id,ds)?`<div class="banner info"><b>Coach:</b> ${esc(coachEx(type,e.id,ds))}</div>`:""}
+      ${hint&&!coachEx(type,e.id,ds)&&!targetFor(e,v,ds)?`<div class="hint">${hint.up?I.up:I.bolt}<span>${esc(hint.t)}</span></div>`:""}
       <div class="tools"><button class="chip" data-act="cue" data-id="${e.id}">${I.info}Form</button><a class="chip" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${I.video}Video</a>${e.pinch?`<button class="chip ${s.swaps&&s.swaps[e.id]?"on":""}" data-act="swap" data-id="${e.id}">${I.swap}${s.swaps&&s.swaps[e.id]?"Using swap":"Pinches today"}</button>`:""}</div>
       ${exp?`<div class="cue">${esc(e.cue)}${e.tech?"<br><b>"+esc(e.tech)+"</b>":""}</div>`:e.tech?`<div class="tiny muted">${esc(e.tech)}</div>`:""}
     </div>`;
@@ -813,7 +901,7 @@ let lastTickSec=null;
 function tick(){
   const s=sess(state.sid);
   const el=elapsed(s);
-  document.querySelectorAll("[data-clock]").forEach(c=>{if(s&&s.status!=="done")c.textContent=mmss(el)});
+  document.querySelectorAll("[data-clock]").forEach(c=>{if(s&&s.status!=="done"){c.textContent=mmss(el);const S=PLAN.sessions[s.type];c.style.color=S&&el>(S.min+15)*60?"var(--part)":""}});
   const rt=state.restTimer;
   if(rt&&state.route==="workout"){
     const left=restLeft(),sec=Math.ceil(left);
@@ -896,8 +984,9 @@ function renderPlan(){
   h+=`<details class="card"><summary>Vacation mode</summary><ul class="clean small" style="margin-top:8px">${PLAN.vacationRules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   h+=`<details class="card"><summary>Training rules</summary><ul class="clean small" style="margin-top:8px">${PLAN.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   const n=PLAN.nutrition;
-  h+=`<details class="card"><summary>Nutrition · build phase</summary><div class="stack small" style="margin-top:8px"><p>${esc(n.base)}</p><b>Add on training days</b><ul class="clean">${n.adds.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><b>Adjust by the scale</b><ul class="clean">${n.checks.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
-  h+=`<details class="card" open><summary>Supplements · daily timing</summary><div class="stack" style="margin-top:8px">${suppRows("all")}<ul class="clean tiny muted">${n.suppNotes.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
+  h+=`<details class="card" open><summary>Food & supplements · training day</summary><div class="stack" style="margin-top:8px"><p class="small">${esc(n.base)}</p>${dailyRows("train",true)}</div></details>`;
+  h+=`<details class="card"><summary>Food & supplements · rest day</summary><div class="stack" style="margin-top:8px">${dailyRows("rest",true)}</div></details>`;
+  h+=`<details class="card"><summary>Adjust by the scale · supplement notes</summary><div class="stack small" style="margin-top:8px"><ul class="clean">${n.checks.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><ul class="clean tiny muted">${n.suppNotes.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div></details>`;
   h+=`<details class="card"><summary>Shopping list</summary><div class="stack" style="margin-top:8px">${PLAN.shopping.map(x=>`<div><b class="small">${esc(x.what)}</b><div class="small muted">${esc(x.why)}</div><div class="tiny">${esc(x.where)}</div></div>`).join('<div class="divider"></div>')}</div></details>`;
   h+=`<details class="card"><summary>Medical, still open</summary><ul class="clean small" style="margin-top:8px">${PLAN.medical.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
   h+=`<details class="card"><summary>Evidence</summary><ul class="clean tiny muted" style="margin-top:8px">${PLAN.sources.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`;
@@ -977,6 +1066,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act],.seg button,#st-days button");if(!b)return;
   // segmented controls
   const segEl=b.closest(".seg[data-seg]");
+  if(segEl&&segEl.dataset.seg.startsWith("r-")&&b.dataset.v!==undefined){const f=segEl.dataset.seg.slice(2);state.ready[f]=+b.dataset.v;segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on";const rc=document.getElementById("readyRec");if(rc)rc.innerHTML=readyRec();return}
   if(segEl&&segEl.dataset.seg==="effort"&&b.dataset.v!==undefined){segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on";segEl.dataset.val=b.dataset.v;return}
   if(segEl&&b.dataset.v!==undefined){const s=sess(state.sid);if(!s)return;const f=segEl.dataset.seg,v=+b.dataset.v;s[f]=v;segEl.querySelectorAll("button").forEach(x=>x.className="");b.className="on"+(f!=="energy"&&v>=5?" hot":"");persistSoon(s);return}
   if(b.closest("#st-days")&&b.dataset.d!==undefined){b.classList.toggle("on");return}
@@ -984,7 +1074,9 @@ document.addEventListener("click",async e=>{
   switch(act){
     case "day": state.date=addDays(state.date,+b.dataset.n); render(); break;
     case "goto-today": state.date=todayStr(); render(); break;
-    case "start": startWorkout(state.date,effType(state.date)); break;
+    case "start": {const s0=sess(state.date);if(s0&&(s0.status==="in_progress"||s0.status==="done")){startWorkout(state.date,effType(state.date))}else readySheet(state.date,effType(state.date));break}
+    case "ready-go": {const k=b.dataset.k,ds=state.date,t=state.ready.type;const r=state.ready;closeSheet();if(k==="mob"){const m0=ensureSess(ds,null);m0.type=null;m0.status="moved";await persist(m0);startWorkout(ds,"MO",null,ds+"_m");break}startWorkout(ds,t);const s1=sess(ds);s1.ready={sleep:r.sleep,energy:r.energy,sore:r.sore,pain:r.pain};s1.adjust=k==="light"?-1:0;persist(s1);render();break}
+    case "move-day": {const ds=state.date,s0=ensureSess(ds,null);s0.type=null;s0.status="moved";await persist(s0);_planKey="";const nx=nextPlanned(ds);toast(nx?"Moved. Next: "+PLAN.sessions[nx.t].name+" on "+fmt(nx.d,{weekday:"long"}):"Moved");render();break}
     case "open-workout": state.sid=b.dataset.key||state.date; state.block=0; location.hash="workout"; break;
     case "train-anyway": startWorkout(state.date,document.getElementById("pickType").value); break;
     case "skip": {const s=ensureSess(state.date);s.status="skipped";await persist(s);toast("Marked skipped. Shift the week forward if you can.");render();break}

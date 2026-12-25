@@ -1190,7 +1190,11 @@ function checkinSheet(ds){
 /* ===================== ACTIONS ===================== */
 function ensureSess(ds,type){let s=store.sessions[ds];if(!s){s={date:ds,type:type||effType(ds),ex:{},swaps:{}};store.sessions[ds]=s}s.ex=s.ex||{};s.swaps=s.swaps||{};return s}
 function persist(s){stamp(s);return dbWrite("sessions/"+(s.id||s.date),s)}
-let saveT=null;function persistSoon(s){clearTimeout(saveT);saveT=setTimeout(()=>persist(s),700)}
+/* typed values go to the phone at once; the cloud copy follows after a short pause, or when the app is closed */
+let saveT=null,savePend=null;
+function flushSave(){if(savePend){clearTimeout(saveT);const s=savePend;savePend=null;if(store.sessions[s.id||s.date]===s)persist(s)}}
+function persistSoon(s){if(savePend&&savePend!==s)flushSave();stamp(s);saveLocal();savePend=s;clearTimeout(saveT);saveT=setTimeout(flushSave,700)}
+window.addEventListener("pagehide",flushSave);document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave()});
 function ensureKey(key,ds,type){let s=store.sessions[key];if(!s){s={id:key,date:ds,type,ex:{},swaps:{}};store.sessions[key]=s}s.ex=s.ex||{};s.swaps=s.swaps||{};return s}
 function startWorkout(ds,type,vacKind,key){
   audioInit();
